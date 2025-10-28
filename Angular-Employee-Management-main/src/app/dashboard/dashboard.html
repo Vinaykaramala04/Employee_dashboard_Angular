@@ -1,0 +1,64 @@
+<div class="dashboard-container">
+  <!-- Left Sidebar Profile -->
+  <aside class="profile-sidebar">
+    <div class="profile-card">
+      <div class="profile-avatar" (click)="viewMyProfile()">
+        <img [src]="imageService.getImageWithFallback(currentEmployee?.profileImagePath, 'employee')" 
+             alt="Profile" 
+             (error)="imageService.handleImageError($event, 'employee')">
+      </div>
+      
+      <div class="profile-info">
+        <h3>{{ currentEmployee?.name || userName || 'Employee' }}</h3>
+        <div class="role-display">
+          <span class="role-label">{{ role || 'Employee' }}</span>
+        </div>
+        <p class="profile-email">{{ userEmail }}</p>
+      </div>
+      
+      <div class="role-message">
+        <i class="fas fa-info-circle"></i>
+        <p>{{ getRoleMessage() }}</p>
+      </div>
+      
+      <div class="profile-actions">
+        <button class="btn-profile" (click)="viewMyProfile()">
+          <i class="fas fa-user-edit"></i>
+          View Profile
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="dashboard-main">
+    <ng-container *ngIf="!hasChildRoute; else childContent">
+      <div class="welcome-section">
+        <h2>Welcome back, {{ currentEmployee?.name || userName || 'Employee' }}!</h2>
+        <p>What would you like to do today?</p>
+      </div>
+      
+      <div class="card-grid">
+        <div
+          class="card"
+          *ngFor="let card of cards"
+          (click)="goTo(card.route)"
+          [class]="'card-' + card.btn"
+          style="cursor: pointer;">
+          <div class="card-icon">
+            <i [class]="card.icon"></i>
+          </div>
+          <h3>{{ card.title }}</h3>
+          <p>{{ card.text }}</p>
+          <div class="card-badge" *ngIf="getBadge(card)">
+            {{ getBadge(card) }}
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #childContent>
+      <router-outlet></router-outlet>
+    </ng-template>
+  </main>
+</div>

@@ -1,0 +1,183 @@
+<!-- Leave Management Dashboard -->
+<div class="content-container">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>Leave Management</h3>
+    </div>
+  </div>
+
+  <!-- Card Navigation -->
+  <div class="card-navigation">
+    <button class="nav-card" [class.active]="activeCard === 'apply'" (click)="setActiveCard('apply')">
+      <i class="fas fa-plus-circle"></i>
+      <span>Apply Leave</span>
+    </button>
+    <button class="nav-card" [class.active]="activeCard === 'requests'" (click)="setActiveCard('requests')" *ngIf="role === 'HR' || role === 'Manager' || role === 'Admin'">
+      <i class="fas fa-clock"></i>
+      <span>Pending Requests</span>
+      <span class="badge" *ngIf="pendingRequests.length > 0">{{ pendingRequests.length }}</span>
+    </button>
+    <button class="nav-card" [class.active]="activeCard === 'approved'" (click)="setActiveCard('approved')">
+      <i class="fas fa-check-circle"></i>
+      <span>Approved Leaves</span>
+    </button>
+  </div>
+
+  <!-- Apply Leave Card -->
+  <div class="leave-card" *ngIf="activeCard === 'apply'">
+    <div class="card-header">
+      <h4><i class="fas fa-plus-circle"></i> Apply for Leave</h4>
+    </div>
+    <div class="card-body">
+      <form class="modern-form" (ngSubmit)="applyLeave()" #leaveForm="ngForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Leave Type *</label>
+            <select class="form-control" [(ngModel)]="newLeave.type" name="type" required>
+              <option value="">Select Type</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Casual Leave">Casual Leave</option>
+              <option value="Annual Leave">Annual Leave</option>
+              <option value="Emergency Leave">Emergency Leave</option>
+              <option value="Maternity Leave">Maternity Leave</option>
+              <option value="Paternity Leave">Paternity Leave</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Start Date *</label>
+            <input type="date" class="form-control" [(ngModel)]="newLeave.startDate" name="startDate" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">End Date *</label>
+            <input type="date" class="form-control" [(ngModel)]="newLeave.endDate" name="endDate" required>
+          </div>
+          
+          <div class="form-group full-width">
+            <label class="form-label">Reason *</label>
+            <textarea class="form-control" [(ngModel)]="newLeave.reason" name="reason" required rows="3" placeholder="Please provide reason for leave"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!leaveForm.form.valid">
+            <i class="fas fa-paper-plane"></i> Apply Leave
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="resetForm()">
+            <i class="fas fa-times"></i> Reset
+          </button>
+        </div>
+      </form>
+      
+      <!-- My Leave History -->
+      <div class="my-leaves-section" *ngIf="myLeaves.length > 0">
+        <h5><i class="fas fa-history"></i> My Recent Leaves</h5>
+        <div class="leave-list">
+          <div class="leave-item" *ngFor="let leave of myLeaves.slice(0, 3)">
+            <div class="leave-info">
+              <span class="leave-type">{{ leave.type }}</span>
+              <span class="leave-dates">{{ leave.startDate | date:'mediumDate' }} - {{ leave.endDate | date:'mediumDate' }}</span>
+            </div>
+            <span class="badge" [ngClass]="getStatusBadgeClass(leave.status)">{{ leave.status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Requests Card -->
+  <div class="leave-card" *ngIf="activeCard === 'requests' && (role === 'HR' || role === 'Manager' || role === 'Admin')">
+    <div class="card-header">
+      <h4><i class="fas fa-clock"></i> Pending Leave Requests</h4>
+    </div>
+    <div class="card-body">
+      <div class="request-list" *ngIf="pendingRequests.length > 0; else noPendingRequests">
+        <div class="request-item" *ngFor="let leave of pendingRequests">
+          <div class="request-header">
+            <div class="employee-info">
+              <h6>{{ getEmployeeName(leave.employeeId) }}</h6>
+              <span class="employee-role">{{ getEmployeeRole(leave.employeeId) }}</span>
+            </div>
+            <span class="badge" [ngClass]="getStatusBadgeClass(leave.status)">{{ leave.status }}</span>
+          </div>
+          <div class="request-details">
+            <div class="detail-row">
+              <span class="label">Type:</span>
+              <span class="value">{{ leave.type }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Duration:</span>
+              <span class="value">{{ leave.startDate | date:'mediumDate' }} - {{ leave.endDate | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Reason:</span>
+              <span class="value">{{ leave.reason }}</span>
+            </div>
+          </div>
+          <div class="request-actions" *ngIf="canApproveLeave(leave)">
+            <button class="btn btn-sm btn-success" (click)="approve(leave.leaveId!)">
+              <i class="fas fa-check"></i> Approve
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="reject(leave.leaveId!)">
+              <i class="fas fa-times"></i> Reject
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noPendingRequests>
+        <div class="no-data">
+          <i class="fas fa-check-circle fa-3x"></i>
+          <h5>No Pending Requests</h5>
+          <p>All leave requests have been processed.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Approved Leaves Card -->
+  <div class="leave-card" *ngIf="activeCard === 'approved'">
+    <div class="card-header">
+      <h4><i class="fas fa-check-circle"></i> Approved Leaves</h4>
+    </div>
+    <div class="card-body">
+      <div class="approved-list" *ngIf="approvedLeaves.length > 0; else noApprovedLeaves">
+        <div class="approved-item" *ngFor="let leave of approvedLeaves">
+          <div class="approved-header">
+            <div class="employee-info">
+              <h6>{{ getEmployeeName(leave.employeeId) }}</h6>
+              <span class="employee-role">{{ getEmployeeRole(leave.employeeId) }}</span>
+            </div>
+            <span class="badge bg-success">Approved</span>
+          </div>
+          <div class="approved-details">
+            <div class="detail-row">
+              <span class="label">Type:</span>
+              <span class="value">{{ leave.type }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Duration:</span>
+              <span class="value">{{ leave.startDate | date:'mediumDate' }} - {{ leave.endDate | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-row" *ngIf="leave.approvedBy">
+              <span class="label">Approved by:</span>
+              <span class="value">{{ leave.approvedBy.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noApprovedLeaves>
+        <div class="no-data">
+          <i class="fas fa-calendar-check fa-3x"></i>
+          <h5>No Approved Leaves</h5>
+          <p>No leaves have been approved yet.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

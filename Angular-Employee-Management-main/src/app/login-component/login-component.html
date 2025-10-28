@@ -1,0 +1,124 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Logo Section -->
+    <div class="login-header">
+      <div class="logo-crystal">
+        <div class="crystal-shape">
+          <div class="facet facet-1"></div>
+          <div class="facet facet-2"></div>
+          <div class="facet facet-3"></div>
+        </div>
+      </div>
+      <h2>StaffSync</h2>
+      <p>Welcome back! Please sign in to your account.</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-message">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Login Form -->
+    <form class="login-form" (ngSubmit)="onLogin()" *ngIf="!showForgotPassword">
+      <div class="form-group">
+        <label for="email">
+          <i class="fas fa-envelope"></i>
+          Email Address
+        </label>
+        <input 
+          type="email" 
+          id="email"
+          class="form-input" 
+          [class.error]="emailErrors.length > 0"
+          [(ngModel)]="email" 
+          name="email" 
+          placeholder="Enter your email"
+          (blur)="emailErrors = validateEmail(email)"
+          required>
+        <div class="field-errors" *ngIf="emailErrors.length > 0">
+          <span *ngFor="let error of emailErrors">{{ error }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">
+          <i class="fas fa-lock"></i>
+          Password
+        </label>
+        <div class="password-input-container">
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="password"
+            class="form-input" 
+            [class.error]="passwordErrors.length > 0"
+            [(ngModel)]="password" 
+            name="password" 
+            placeholder="Enter your password"
+            required>
+          <button 
+            type="button" 
+            class="password-toggle" 
+            (click)="togglePasswordVisibility()">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <div class="field-errors" *ngIf="passwordErrors.length > 0">
+          <span *ngFor="let error of passwordErrors">{{ error }}</span>
+        </div>
+      </div>
+
+      <div class="forgot-password-link">
+        <a (click)="showForgotPasswordForm()">Forgot your password?</a>
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="isLoading">
+        <i class="fas fa-spinner fa-spin" *ngIf="isLoading"></i>
+        <i class="fas fa-sign-in-alt" *ngIf="!isLoading"></i>
+        {{ isLoading ? 'Signing In...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <!-- Forgot Password Form -->
+    <form class="login-form" (ngSubmit)="onForgotPassword()" *ngIf="showForgotPassword">
+      <div class="form-group">
+        <label for="forgotEmail">
+          <i class="fas fa-envelope"></i>
+          Email Address
+        </label>
+        <input 
+          type="email" 
+          id="forgotEmail"
+          class="form-input" 
+          [(ngModel)]="forgotEmail" 
+          name="forgotEmail" 
+          placeholder="Enter your email address"
+          required>
+      </div>
+
+      <div *ngIf="forgotPasswordMessage" class="forgot-message" 
+           [class.success]="forgotPasswordMessage.includes('sent')"
+           [class.error]="!forgotPasswordMessage.includes('sent')">
+        <i class="fas fa-info-circle"></i>
+        {{ forgotPasswordMessage }}
+      </div>
+
+      <div class="form-buttons">
+        <button type="submit" class="btn-login" [disabled]="isLoading">
+          <i class="fas fa-spinner fa-spin" *ngIf="isLoading"></i>
+          <i class="fas fa-paper-plane" *ngIf="!isLoading"></i>
+          {{ isLoading ? 'Sending...' : 'Send Reset Link' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="hideForgotPasswordForm()">
+          <i class="fas fa-arrow-left"></i>
+          Back to Login
+        </button>
+      </div>
+    </form>
+
+    <!-- Register Link -->
+    <div class="register-link">
+      <p>Don't have an account? <a routerLink="/register">Create one here</a></p>
+    </div>
+  </div>
+</div>

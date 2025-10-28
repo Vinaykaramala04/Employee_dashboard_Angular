@@ -1,0 +1,33 @@
+export interface EmployeeRequest {
+  requestId?: number;
+  name: string;
+  email: string;
+  phone: string;
+  alternatePhone?: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  dateOfBirth: string;
+  gender: string;
+  maritalStatus: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  emergencyContactRelation: string;
+  education: string;
+  experience: string;
+  previousCompany?: string;
+  skills: string;
+  expectedSalary?: number;
+  availableFrom: string;
+  password: string;
+  departmentId: number;
+  requestedRole?: string;
+  profileImagePath?: string;
+  resumePath?: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  requestDate: string;
+  approvedBy?: number;
+  approvedDate?: string;
+  rejectionReason?: string;
+}

@@ -1,0 +1,28 @@
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ImageService {
+  
+  private defaultImages = {
+    employee: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNjAiIGZpbGw9IiNmOGY5ZmEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjQ1IiByPSIyMCIgZmlsbD0iIzAwYTg2YiIvPjxwYXRoIGQ9Ik0yMCAxMDBjMC0yMi4wOTEgMTcuOTA5LTQwIDQwLTQwczQwIDE3LjkwOSA0MCA0MCIgZmlsbD0iIzAwYTg2YiIvPjwvc3ZnPg==',
+    project: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZjlmYSIvPjxyZWN0IHg9IjIwIiB5PSIzMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjYwIiByeD0iOCIgZmlsbD0iIzAwNjZjYyIvPjxyZWN0IHg9IjMwIiB5PSI0MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzAiIHk9IjUwIiB3aWR0aD0iMzAiIGhlaWdodD0iNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzMCIgeT0iNjAiIHdpZHRoPSIyNSIgaGVpZ2h0PSI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjcwIiB5PSI0MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iNCIgZmlsbD0id2hpdGUiLz48L3N2Zz4=',
+    department: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZjlmYSIvPjxyZWN0IHg9IjMwIiB5PSIyMCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgwIiByeD0iNiIgZmlsbD0iIzAwYTg2YiIvPjxyZWN0IHg9IjQwIiB5PSIzMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjgiIHk9IjMwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MCIgeT0iNDUiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjY4IiB5PSI0NSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDAiIHk9IjYwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2OCIgeT0iNjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU0IiB5PSI4NSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjE1IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg==',
+    claim: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZjlmYSIvPjxyZWN0IHg9IjI1IiB5PSIyNSIgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iOCIgZmlsbD0iI2ZmYzEwNyIvPjxwYXRoIGQ9Ik00NSA1NWwxMCAxMCAyMC0yMCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyNSIgc3Ryb2tlPSIjZmZjMTA3IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
+  };
+
+  constructor() { }
+
+  getDefaultImage(type: 'employee' | 'project' | 'department' | 'claim' = 'employee'): string {
+    return this.defaultImages[type];
+  }
+
+  handleImageError(event: any, type: 'employee' | 'project' | 'department' | 'claim' = 'employee'): void {
+    event.target.src = this.defaultImages[type];
+  }
+
+  getImageWithFallback(imagePath: string | null | undefined, type: 'employee' | 'project' | 'department' | 'claim' = 'employee'): string {
+    return imagePath || this.defaultImages[type];
+  }
+}

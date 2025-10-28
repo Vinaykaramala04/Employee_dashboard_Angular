@@ -1,0 +1,299 @@
+<!-- Project List View -->
+<div class="content-container" *ngIf="!showForm && !showDetails">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>{{ role === 'Developer' || role === 'Tester' ? 'My Projects' : 'Projects' }}</h3>
+    </div>
+    <button *ngIf="canAddProject()" class="btn btn-primary" (click)="addProject()">
+      <i class="fas fa-plus"></i> Add Project
+    </button>
+  </div>
+
+  <!-- Projects Grid -->
+  <div *ngIf="projects && projects.length > 0" class="projects-grid">
+    <div *ngFor="let project of projects" class="project-card" [class.my-project]="isMyProject(project)" (click)="onProjectClick(project)">
+      <div class="project-header-card">
+        <div class="project-icon">
+          <i [class]="getProjectTypeIcon(project.projectName)"></i>
+        </div>
+        <div class="project-basic-info">
+          <h4>{{ project.projectName }}</h4>
+          <p class="project-department">{{ project.departmentName || 'No Department' }}</p>
+        </div>
+        <div class="project-status-mini">
+          <span class="status-badge" [class]="getStatusClass(project.status)">
+            {{ project.status }}
+          </span>
+        </div>
+      </div>
+      <div class="project-details-mini">
+        <div class="detail-row">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Duration: {{ getProjectDuration(project) }}</span>
+        </div>
+        <div class="detail-row">
+          <i class="fas fa-chart-line"></i>
+          <span>Progress: {{ getProjectProgress(project) }}%</span>
+        </div>
+        <div class="detail-row">
+          <i class="fas fa-{{ project.isApproved ? 'check-circle' : 'clock' }}"></i>
+          <span>{{ project.isApproved ? 'Approved' : 'Pending Approval' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Projects Message -->
+  <div *ngIf="!projects || projects.length === 0" class="no-data">
+    <i class="fas fa-project-diagram fa-3x"></i>
+    <h4>No Projects Found</h4>
+    <p>There are currently no projects to display.</p>
+    <button *ngIf="canAddProject()" class="btn btn-primary" (click)="addProject()">
+      <i class="fas fa-plus"></i> Create First Project
+    </button>
+  </div>
+</div>
+
+<!-- Project Details View -->
+<div class="content-container" *ngIf="showDetails && selectedProject">
+  <div class="details-header">
+    <button class="btn btn-secondary" (click)="closeDetails()">
+      <i class="fas fa-arrow-left"></i> Back to Projects
+    </button>
+    <h3>{{ selectedProject.projectName }}</h3>
+  </div>
+
+  <div class="project-details-card">
+    <!-- Project Header -->
+    <div class="project-header">
+      <div class="project-icon-large">
+        <i [class]="getProjectTypeIcon(selectedProject.projectName)"></i>
+      </div>
+      <div class="project-title">
+        <h1>{{ selectedProject.projectName }}</h1>
+        <div class="project-meta-large">
+          <span class="meta-item">
+            <i class="fas fa-hashtag"></i>
+            ID: {{ selectedProject.projectId }}
+          </span>
+          <span class="status-badge" [class]="getStatusClass(selectedProject.status)">
+            <i class="fas fa-circle"></i>
+            {{ selectedProject.status }}
+          </span>
+          <span class="approval-badge" [class]="selectedProject.isApproved ? 'approved' : 'pending'">
+            <i class="fas fa-{{ selectedProject.isApproved ? 'check-circle' : 'clock' }}"></i>
+            {{ selectedProject.isApproved ? 'Approved' : 'Pending Approval' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Content -->
+    <div class="project-content">
+      <!-- Project Information -->
+      <div class="info-card">
+        <div class="card-header">
+          <i class="fas fa-info-circle"></i>
+          <h3>Project Details</h3>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Department:</label>
+              <span>{{ selectedProject.departmentName || 'Not Assigned' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Project Duration:</label>
+              <span>{{ getProjectDuration(selectedProject) }}</span>
+            </div>
+            <div class="info-item">
+              <label>Start Date:</label>
+              <span>{{ selectedProject.startDate | date:'mediumDate' }}</span>
+            </div>
+            <div class="info-item">
+              <label>End Date:</label>
+              <span>{{ selectedProject.endDate ? (selectedProject.endDate | date:'mediumDate') : 'Not Set' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Progress:</label>
+              <span>{{ getProjectProgress(selectedProject) }}% Complete</span>
+            </div>
+            <div class="info-item">
+              <label>Status:</label>
+              <span>{{ selectedProject.isActive ? 'Active' : 'Inactive' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Description -->
+      <div class="info-card">
+        <div class="card-header">
+          <i class="fas fa-file-text"></i>
+          <h3>Project Description</h3>
+        </div>
+        <div class="card-body">
+          <p class="project-description">{{ selectedProject.description || 'No description available for this project.' }}</p>
+        </div>
+      </div>
+
+      <!-- Project Timeline -->
+      <div class="info-card full-width">
+        <div class="card-header">
+          <i class="fas fa-timeline"></i>
+          <h3>Project Timeline & Progress</h3>
+        </div>
+        <div class="card-body">
+          <div class="progress-section">
+            <div class="progress-header">
+              <span>Overall Progress</span>
+              <span class="progress-percentage">{{ getProjectProgress(selectedProject) }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="getProjectProgress(selectedProject)"></div>
+            </div>
+            <div class="timeline-info">
+              <div class="timeline-item">
+                <i class="fas fa-play-circle"></i>
+                <span>Started: {{ selectedProject.startDate | date:'mediumDate' }}</span>
+              </div>
+              <div class="timeline-item" *ngIf="selectedProject.endDate">
+                <i class="fas fa-flag-checkered"></i>
+                <span>Target End: {{ selectedProject.endDate | date:'mediumDate' }}</span>
+              </div>
+              <div class="timeline-item">
+                <i class="fas fa-clock"></i>
+                <span>Duration: {{ getProjectDuration(selectedProject) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="project-actions" *ngIf="canEditProject() || canDeleteProject()">
+      <button *ngIf="canEditProject()" 
+              class="btn btn-primary" 
+              (click)="editProject(selectedProject)">
+        <i class="fas fa-edit"></i> Edit Project
+      </button>
+      <button *ngIf="canDeleteProject()" 
+              class="btn btn-outline-danger" 
+              (click)="deleteProject(selectedProject.projectId!)">
+        <i class="fas fa-trash-alt"></i> Delete Project
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Project Form -->
+<div class="content-container" *ngIf="showForm && selectedProject">
+  <div class="form-header">
+    <h3>
+      <i class="fas fa-{{ selectedProject.projectId ? 'edit' : 'plus' }}"></i>
+      {{ selectedProject.projectId ? 'Edit Project' : 'Add New Project' }}
+    </h3>
+  </div>
+
+  <form class="modern-form" (ngSubmit)="onSave()" #projectForm="ngForm">
+    <!-- Project Templates -->
+    <div class="mb-4" *ngIf="!selectedProject.projectId">
+      <label>Quick Start Templates (Optional)</label>
+      <div class="template-grid">
+        <div *ngFor="let template of getProjectTemplates()" 
+             class="template-card" 
+             (click)="fillProjectTemplate(template)">
+          <h6>{{ template.name }}</h6>
+          <p>{{ template.type }}</p>
+        </div>
+      </div>
+      <small class="text-muted">Click on a template to auto-fill project details, or create from scratch below.</small>
+    </div>
+
+    <div class="mb-3">
+      <label>Project Name *</label>
+      <input [(ngModel)]="selectedProject.projectName" 
+             name="projectName" 
+             required 
+             class="form-control" 
+             placeholder="Enter project name" />
+    </div>
+
+    <div class="mb-3">
+      <label>Description *</label>
+      <textarea [(ngModel)]="selectedProject.description" 
+                name="description" 
+                required
+                class="form-control" 
+                rows="5"
+                placeholder="Provide a detailed description of the project including objectives, key features, target audience, and expected outcomes..."></textarea>
+      <small class="text-muted">Include project objectives, key features, technologies used, and expected deliverables.</small>
+    </div>
+
+    <div class="mb-3">
+      <label>Department *</label>
+      <select [(ngModel)]="selectedProject.departmentId" 
+              name="departmentId" 
+              required 
+              class="form-control">
+        <option value="">Select Department</option>
+        <option *ngFor="let dept of departments" [value]="dept.departmentId">
+          {{ dept.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label>Start Date *</label>
+        <input type="date" 
+               [(ngModel)]="selectedProject.startDate" 
+               name="startDate" 
+               required 
+               class="form-control" />
+      </div>
+      <div class="col-md-6 mb-3">
+        <label>End Date</label>
+        <input type="date" 
+               [(ngModel)]="selectedProject.endDate" 
+               name="endDate" 
+               class="form-control" />
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Status *</label>
+      <select [(ngModel)]="selectedProject.status" 
+              name="status" 
+              required 
+              class="form-control">
+        <option>Ongoing</option>
+        <option>Completed</option>
+        <option>On Hold</option>
+      </select>
+    </div>
+
+
+
+    <div class="form-check mb-3">
+      <input type="checkbox" 
+             [(ngModel)]="selectedProject.isActive" 
+             name="isActive" 
+             class="form-check-input" />
+      <label class="form-check-label">Active Project</label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success" [disabled]="!projectForm.form.valid">
+        <i class="fas fa-save"></i> Save Project
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="cancelForm()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,188 @@
+<!-- Department List View -->
+<div class="content-container" *ngIf="!showForm && !showDetails">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>{{ role === 'Developer' || role === 'Tester' ? 'My Department' : 'Departments' }}</h3>
+    </div>
+    <button *ngIf="canAddDepartment()" class="btn btn-primary" (click)="onNew()">
+      <i class="fas fa-plus"></i> Add Department
+    </button>
+  </div>
+
+  <!-- Departments Grid -->
+  <div *ngIf="departments && departments.length > 0" class="departments-grid">
+    <div *ngFor="let dept of departments" class="department-card" [class.my-department]="isMyDepartment(dept)" (click)="onDepartmentClick(dept)">
+      <div class="department-icon">
+        <img *ngIf="dept.iconPath" 
+             [src]="'https://localhost:7247' + dept.iconPath" 
+             alt="Department Icon"
+             (error)="$event.target.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZjlmYSIvPjxyZWN0IHg9IjMwIiB5PSIyMCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgwIiByeD0iNiIgZmlsbD0iIzAwYTg2YiIvPjxyZWN0IHg9IjQwIiB5PSIzMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjgiIHk9IjMwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MCIgeT0iNDUiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjY4IiB5PSI0NSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDAiIHk9IjYwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2OCIgeT0iNjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU0IiB5PSI4NSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjE1IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg=='">
+        <i *ngIf="!dept.iconPath" class="fas fa-building"></i>
+      </div>
+      <div class="department-info">
+        <h4>{{ dept.name }}</h4>
+        <p class="department-summary">{{ getDepartmentSummary(dept) }}</p>
+        <span class="status-badge" [class]="dept.isActive ? 'status-active' : 'status-inactive'">
+          {{ dept.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Departments Message -->
+  <div *ngIf="!departments || departments.length === 0" class="no-data">
+    <i class="fas fa-building fa-3x"></i>
+    <h4>No Departments Found</h4>
+    <p>There are currently no departments to display.</p>
+    <button *ngIf="canAddDepartment()" class="btn btn-primary" (click)="onNew()">
+      <i class="fas fa-plus"></i> Create First Department
+    </button>
+  </div>
+</div>
+
+<!-- Department Details View -->
+<div class="content-container" *ngIf="showDetails && selectedDepartment">
+  <div class="details-header">
+    <button class="btn btn-secondary" (click)="closeDetails()">
+      <i class="fas fa-arrow-left"></i> Back to Departments
+    </button>
+    <h3>{{ selectedDepartment.name }}</h3>
+  </div>
+
+  <div class="department-details-card">
+    <!-- Department Header -->
+    <div class="department-header">
+      <div class="department-icon-large">
+        <img *ngIf="selectedDepartment.iconPath" 
+             [src]="'https://localhost:7247' + selectedDepartment.iconPath" 
+             alt="Department Icon"
+             (error)="$event.target.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZjlmYSIvPjxyZWN0IHg9IjMwIiB5PSIyMCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgwIiByeD0iNiIgZmlsbD0iIzAwYTg2YiIvPjxyZWN0IHg9IjQwIiB5PSIzMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjgiIHk9IjMwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MCIgeT0iNDUiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjY4IiB5PSI0NSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDAiIHk9IjYwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2OCIgeT0iNjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU0IiB5PSI4NSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjE1IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg=='">
+        <i *ngIf="!selectedDepartment.iconPath" class="fas fa-building"></i>
+      </div>
+      <div class="department-title">
+        <h1>{{ selectedDepartment.name }}</h1>
+        <div class="department-meta">
+          <span class="meta-item">
+            <i class="fas fa-hashtag"></i>
+            ID: {{ selectedDepartment.departmentId }}
+          </span>
+          <span class="status-badge" [class]="selectedDepartment.isActive ? 'status-active' : 'status-inactive'">
+            <i class="fas fa-circle"></i>
+            {{ selectedDepartment.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department Content -->
+    <div class="department-content">
+      <!-- Manager Information -->
+      <div class="info-card">
+        <div class="card-header">
+          <i class="fas fa-user-tie"></i>
+          <h3>Department Manager</h3>
+        </div>
+        <div class="card-body">
+          <div class="manager-info">
+            <div class="manager-avatar">
+              <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="manager-details">
+              <h4>{{ managerName }}</h4>
+              <p>{{ selectedDepartment.managerId ? 'Employee ID: ' + selectedDepartment.managerId : 'No manager assigned to this department' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Overview -->
+      <div class="info-card">
+        <div class="card-header">
+          <i class="fas fa-info-circle"></i>
+          <h3>Department Overview</h3>
+        </div>
+        <div class="card-body">
+          <p class="department-description">{{ getDepartmentDescription(selectedDepartment) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="department-actions" *ngIf="canEditDepartment() || canDeleteDepartment()">
+      <button *ngIf="canEditDepartment()" 
+              class="btn btn-primary" 
+              (click)="onEdit(selectedDepartment)">
+        <i class="fas fa-edit"></i> Edit Department
+      </button>
+      <button *ngIf="canDeleteDepartment()" 
+              class="btn btn-outline-danger" 
+              (click)="onDelete(selectedDepartment.departmentId)">
+        <i class="fas fa-trash-alt"></i> Delete Department
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Department Form -->
+<div class="content-container" *ngIf="showForm && selectedDepartment">
+  <div class="form-header">
+    <h3>
+      <i class="fas fa-{{ selectedDepartment.departmentId === 0 ? 'plus' : 'edit' }}"></i>
+      {{ selectedDepartment.departmentId === 0 ? 'Add New Department' : 'Edit Department' }}
+    </h3>
+  </div>
+
+  <form class="modern-form" (ngSubmit)="onSave()" #deptForm="ngForm">
+    <div class="mb-3">
+      <label>Department Name *</label>
+      <input [(ngModel)]="selectedDepartment.name" 
+             name="name" 
+             required 
+             class="form-control" 
+             placeholder="Enter department name" />
+    </div>
+
+    <div class="mb-3">
+      <label>Manager ID</label>
+      <input type="number" 
+             [(ngModel)]="selectedDepartment.managerId" 
+             name="managerId" 
+             class="form-control" 
+             placeholder="Enter manager employee ID" />
+    </div>
+
+    <div class="mb-3">
+      <label>Department Icon</label>
+      <input type="file" 
+             (change)="onFileSelected($event)" 
+             class="form-control" 
+             accept="image/*" />
+      <div class="mt-2" *ngIf="selectedDepartment?.iconPath">
+        <img [src]="'https://localhost:7247' + selectedDepartment?.iconPath"
+             alt="Department Icon"
+             width="80" />
+      </div>
+    </div>
+
+    <div class="form-check mb-3">
+      <input type="checkbox" 
+             [(ngModel)]="selectedDepartment.isActive" 
+             name="isActive" 
+             class="form-check-input" />
+      <label class="form-check-label">Active Department</label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success" [disabled]="!deptForm.form.valid">
+        <i class="fas fa-save"></i> Save Department
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="cancelForm()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </form>
+</div>
+ 

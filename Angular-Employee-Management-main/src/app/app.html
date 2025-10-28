@@ -1,0 +1,42 @@
+<nav class="modern-navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand" (click)="navigateHome()" style="cursor: pointer;">
+      <div class="logo-crystal">
+        <div class="crystal-shape">
+          <div class="facet facet-1"></div>
+          <div class="facet facet-2"></div>
+          <div class="facet facet-3"></div>
+        </div>
+      </div>
+      <span class="brand-text">StaffSync</span>
+    </div>
+
+    <div class="navbar-actions">
+      <div *ngIf="isLoggedIn" class="user-info">
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i>
+          <span class="user-details">
+            <strong>{{ userName || 'Loading...' }}</strong>
+            <small>{{ role }} • Welcome!</small>
+          </span>
+        </div>
+        <button class="btn-logout" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+
+      <div *ngIf="!isLoggedIn" class="auth-buttons">
+        <button class="btn-login" routerLink="/login">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <button class="btn-register" routerLink="/register">
+          <i class="fas fa-user-plus"></i> Register
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <router-outlet></router-outlet>
+</div>

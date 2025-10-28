@@ -1,0 +1,75 @@
+<div class="container">
+  <div class="header">
+    <h2>Employee Invites</h2>
+    <button class="btn-back" (click)="goBackToDashboard()">← Back to Dashboard</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" (click)="onCreateInvite()">Create New Invite</button>
+  </div>
+
+  <!-- Create Invite Form -->
+  <div class="form-container" *ngIf="showForm">
+    <h3>Create Employee Invite</h3>
+    <form (ngSubmit)="onSaveInvite()">
+      <div class="form-group">
+        <label>Email:</label>
+        <input type="email" [(ngModel)]="newInvite.email" name="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Role:</label>
+        <select [(ngModel)]="newInvite.roleId" name="roleId" required>
+          <option value="0">Select Role</option>
+          <option *ngFor="let role of roles" [value]="role.id">{{role.name}}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Department:</label>
+        <select [(ngModel)]="newInvite.departmentId" name="departmentId" required>
+          <option value="0">Select Department</option>
+          <option *ngFor="let dept of departments" [value]="dept.departmentId">{{dept.name}}</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Create Invite</button>
+        <button type="button" class="btn-secondary" (click)="onCancel()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Invites List -->
+  <div class="invites-list">
+    <h3>All Invites</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Invite Code</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Expires</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let invite of invites">
+          <td>{{invite.email}}</td>
+          <td><strong>{{invite.inviteCode}}</strong></td>
+          <td>{{invite.roleName}}</td>
+          <td>{{invite.departmentName}}</td>
+          <td>
+            <span class="status" [class]="invite.status.toLowerCase()">
+              {{invite.status}}
+            </span>
+          </td>
+          <td>{{invite.createdDate | date:'short'}}</td>
+          <td>{{invite.expiryDate | date:'short'}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

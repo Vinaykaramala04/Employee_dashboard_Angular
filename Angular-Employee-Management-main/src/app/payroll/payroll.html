@@ -1,0 +1,281 @@
+<!-- Payroll Dashboard -->
+<div class="content-container" *ngIf="!showForm">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>Payroll Management</h3>
+    </div>
+  </div>
+
+  <!-- Card Navigation -->
+  <div class="card-navigation">
+    <button class="nav-card" [class.active]="activeTab === 'create'" (click)="switchTab('create')" *ngIf="role === 'HR'">
+      <i class="fas fa-plus-circle"></i>
+      <span>Create Payroll</span>
+    </button>
+    <button class="nav-card" [class.active]="activeTab === 'own'" (click)="switchTab('own')">
+      <i class="fas fa-user"></i>
+      <span>My Payrolls</span>
+      <span class="badge" *ngIf="ownPayrolls.length > 0">{{ ownPayrolls.length }}</span>
+    </button>
+    <button class="nav-card" [class.active]="activeTab === 'pending'" (click)="switchTab('pending')" *ngIf="role === 'HR' || role === 'Manager' || role === 'Admin'">
+      <i class="fas fa-clock"></i>
+      <span>Pending Approval</span>
+      <span class="badge" *ngIf="pendingPayrolls.length > 0">{{ pendingPayrolls.length }}</span>
+    </button>
+    <button class="nav-card" [class.active]="activeTab === 'approved'" (click)="switchTab('approved')" *ngIf="role === 'Admin'">
+      <i class="fas fa-check-circle"></i>
+      <span>Approved Payrolls</span>
+      <span class="badge" *ngIf="approvedPayrolls.length > 0">{{ approvedPayrolls.length }}</span>
+    </button>
+  </div>
+
+  <!-- Create Payroll Card -->
+  <div class="payroll-card" *ngIf="activeTab === 'create' && role === 'HR'">
+    <div class="card-header">
+      <h4><i class="fas fa-plus-circle"></i> Create Payroll</h4>
+    </div>
+    <div class="card-body">
+      <form class="modern-form" (ngSubmit)="onSave()" #payrollForm="ngForm">
+        <div class="form-grid" *ngIf="selectedPayroll">
+          <div class="form-group">
+            <label class="form-label">Select Employee *</label>
+            <select [(ngModel)]="selectedPayroll.employeeId" name="employeeId" required class="form-control">
+              <option value="0">Select Employee</option>
+              <option *ngFor="let employee of employees" [value]="employee.employeeId">
+                {{ employee.name }} ({{ employee.email }}) - {{ getRoleFromId(employee.employeeId) }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Month *</label>
+            <input type="month" [(ngModel)]="selectedPayroll.month" name="month" required class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Base Salary *</label>
+            <input type="number" [(ngModel)]="selectedPayroll.baseSalary" name="baseSalary" required 
+                   class="form-control" min="0" step="0.01" placeholder="Enter base salary">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Deductions *</label>
+            <input type="number" [(ngModel)]="selectedPayroll.deductions" name="deductions" required 
+                   class="form-control" min="0" step="0.01" placeholder="Enter deductions">
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">Net Salary (Calculated)</label>
+            <input type="number" [value]="selectedPayroll.baseSalary - selectedPayroll.deductions" 
+                   class="form-control" readonly>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!payrollForm.form.valid">
+            <i class="fas fa-paper-plane"></i> Create Payroll
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="onCancel()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Payrolls Card -->
+  <div class="payroll-card" *ngIf="activeTab === 'own'">
+    <div class="card-header">
+      <h4><i class="fas fa-user"></i> My Payrolls</h4>
+    </div>
+    <div class="card-body">
+      <div class="payroll-list" *ngIf="ownPayrolls.length > 0; else noOwnPayrolls">
+        <div class="payroll-item" *ngFor="let payroll of ownPayrolls">
+          <div class="payroll-header">
+            <div class="payroll-info">
+              <h6>{{ payroll.month }}</h6>
+              <span class="payroll-amount">{{ payroll.netSalary | currency }}</span>
+            </div>
+          </div>
+          <div class="payroll-details">
+            <div class="detail-row">
+              <span class="label">Base Salary:</span>
+              <span class="value">{{ payroll.baseSalary | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Deductions:</span>
+              <span class="value">{{ payroll.deductions | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Status:</span>
+              <span class="badge" [ngClass]="getStatusBadgeClass(payroll.status)">{{ payroll.status }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noOwnPayrolls>
+        <div class="no-data">
+          <i class="fas fa-money-check-alt fa-3x"></i>
+          <h5>No Payrolls Found</h5>
+          <p>You don't have any payroll records yet.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Pending Payrolls Card -->
+  <div class="payroll-card" *ngIf="activeTab === 'pending' && (role === 'HR' || role === 'Manager' || role === 'Admin')">
+    <div class="card-header">
+      <h4><i class="fas fa-clock"></i> Payrolls Pending Approval</h4>
+    </div>
+    <div class="card-body">
+      <div class="payroll-list" *ngIf="pendingPayrolls.length > 0; else noPendingPayrolls">
+        <div class="payroll-item pending" *ngFor="let payroll of pendingPayrolls">
+          <div class="payroll-header">
+            <div class="employee-info">
+              <h6>{{ getEmployeeNameFromResult(payroll) }}</h6>
+              <span class="employee-role">{{ getEmployeeRoleFromResult(payroll) }}</span>
+            </div>
+          </div>
+          <div class="payroll-details">
+            <div class="detail-row">
+              <span class="label">Month:</span>
+              <span class="value">{{ payroll.month }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Base Salary:</span>
+              <span class="value">{{ payroll.baseSalary | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Deductions:</span>
+              <span class="value">{{ payroll.deductions | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Net Salary:</span>
+              <span class="value amount">{{ payroll.netSalary | currency }}</span>
+            </div>
+          </div>
+          <div class="payroll-actions" *ngIf="canApprove(payroll)">
+            <button class="btn btn-sm btn-success" (click)="onApprove(payroll.payrollId!)">
+              <i class="fas fa-check"></i> Approve
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="onReject(payroll.payrollId!)">
+              <i class="fas fa-times"></i> Reject
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noPendingPayrolls>
+        <div class="no-data">
+          <i class="fas fa-check-circle fa-3x"></i>
+          <h5>No Pending Payrolls</h5>
+          <p>All payrolls have been processed.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Approved Payrolls Card (Admin Only) -->
+  <div class="payroll-card" *ngIf="activeTab === 'approved' && role === 'Admin'">
+    <div class="card-header">
+      <h4><i class="fas fa-check-circle"></i> Approved Payrolls</h4>
+    </div>
+    <div class="card-body">
+      <div class="payroll-list" *ngIf="approvedPayrolls.length > 0; else noApprovedPayrolls">
+        <div class="payroll-item approved" *ngFor="let payroll of approvedPayrolls">
+          <div class="payroll-header">
+            <div class="employee-info">
+              <h6>{{ getEmployeeNameFromResult(payroll) }}</h6>
+              <span class="employee-role">{{ getEmployeeRoleFromResult(payroll) }}</span>
+            </div>
+            <span class="badge" [ngClass]="payroll.status === 'Approved' ? 'badge-approved' : 'badge-rejected'">{{ payroll.status }}</span>
+          </div>
+          <div class="payroll-details">
+            <div class="detail-row">
+              <span class="label">Month:</span>
+              <span class="value">{{ payroll.month }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Base Salary:</span>
+              <span class="value">{{ payroll.baseSalary | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Deductions:</span>
+              <span class="value">{{ payroll.deductions | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Net Salary:</span>
+              <span class="value amount">{{ payroll.netSalary | currency }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noApprovedPayrolls>
+        <div class="no-data">
+          <i class="fas fa-money-check-alt fa-3x"></i>
+          <h5>No Approved Payrolls</h5>
+          <p>No payrolls have been approved yet.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+<!-- Payroll Form Modal -->
+<div class="content-container" *ngIf="showForm && selectedPayroll">
+  <div class="form-header">
+    <h3><i class="fas fa-money-check-alt"></i> Create Payroll</h3>
+  </div>
+
+  <form class="modern-form" (ngSubmit)="onSave()" #payrollForm="ngForm" *ngIf="selectedPayroll">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Select Employee *</label>
+        <select [(ngModel)]="selectedPayroll.employeeId" name="employeeId" required class="form-control">
+          <option value="0">Select Employee</option>
+          <option *ngFor="let employee of employees" [value]="employee.employeeId">
+            {{ employee.name }} ({{ employee.email }}) - {{ getRoleFromId(employee.employeeId) }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Month *</label>
+        <input type="month" [(ngModel)]="selectedPayroll.month" name="month" required class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Base Salary *</label>
+        <input type="number" [(ngModel)]="selectedPayroll.baseSalary" name="baseSalary" required 
+               class="form-control" min="0" step="0.01" placeholder="Enter base salary">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Deductions *</label>
+        <input type="number" [(ngModel)]="selectedPayroll.deductions" name="deductions" required 
+               class="form-control" min="0" step="0.01" placeholder="Enter deductions">
+      </div>
+
+      <div class="form-group full-width">
+        <label class="form-label">Net Salary (Calculated)</label>
+        <input type="number" [value]="selectedPayroll.baseSalary - selectedPayroll.deductions" 
+               class="form-control" readonly>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="!payrollForm.form.valid">
+        <i class="fas fa-save"></i> Create Payroll
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </form>
+</div>

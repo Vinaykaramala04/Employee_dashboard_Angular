@@ -1,0 +1,289 @@
+<!-- Medical Claims Dashboard -->
+<div class="content-container" *ngIf="!showForm">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>Medical Claims</h3>
+    </div>
+  </div>
+
+  <!-- Card Navigation -->
+  <div class="card-navigation">
+    <button class="nav-card" [class.active]="activeTab === 'submit'" (click)="switchTab('submit')">
+      <i class="fas fa-plus-circle"></i>
+      <span>Submit Claim</span>
+    </button>
+    <button class="nav-card" [class.active]="activeTab === 'own'" (click)="switchTab('own')">
+      <i class="fas fa-user"></i>
+      <span>My Claims</span>
+      <span class="badge" *ngIf="ownClaims.length > 0">{{ ownClaims.length }}</span>
+    </button>
+    <button class="nav-card" [class.active]="activeTab === 'pending'" (click)="switchTab('pending')" *ngIf="role === 'HR' || role === 'Manager' || role === 'Admin'">
+      <i class="fas fa-clock"></i>
+      <span>Pending Approval</span>
+      <span class="badge" *ngIf="pendingClaims.length > 0">{{ pendingClaims.length }}</span>
+    </button>
+    <button class="nav-card" [class.active]="activeTab === 'approved'" (click)="switchTab('approved')" *ngIf="role === 'Admin'">
+      <i class="fas fa-check-circle"></i>
+      <span>Approved Claims</span>
+      <span class="badge" *ngIf="approvedClaims.length > 0">{{ approvedClaims.length }}</span>
+    </button>
+  </div>
+
+  <!-- Submit Claim Card -->
+  <div class="claims-card" *ngIf="activeTab === 'submit'">
+    <div class="card-header">
+      <h4><i class="fas fa-plus-circle"></i> Submit Medical Claim</h4>
+    </div>
+    <div class="card-body">
+      <form class="modern-form" (ngSubmit)="onSave()" #claimForm="ngForm">
+        <div class="form-grid" *ngIf="selectedClaim">
+          <div class="form-group">
+            <label class="form-label">Claim Type *</label>
+            <select [(ngModel)]="selectedClaim.claimType" name="claimType" required class="form-control">
+              <option value="">Select Claim Type</option>
+              <option value="Medical Consultation">Medical Consultation</option>
+              <option value="Prescription Medicine">Prescription Medicine</option>
+              <option value="Diagnostic Tests">Diagnostic Tests</option>
+              <option value="Surgery">Surgery</option>
+              <option value="Emergency Treatment">Emergency Treatment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Amount *</label>
+            <input type="number" [(ngModel)]="selectedClaim.amount" name="amount" required 
+                   class="form-control" min="0" step="0.01" placeholder="Enter amount">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date *</label>
+            <input type="date" [(ngModel)]="selectedClaim.date" name="date" required class="form-control">
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">Receipt/Document Upload</label>
+            <input type="file" (change)="onFileSelected($event)" class="form-control" 
+                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+            <small class="form-text">Upload receipt or supporting document (PDF, Image, or Word document)</small>
+            <div *ngIf="selectedFile" class="file-selected">
+              <i class="fas fa-file"></i> Selected: {{ selectedFile.name }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!claimForm.form.valid">
+            <i class="fas fa-paper-plane"></i> Submit Claim
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="resetForm()">
+            <i class="fas fa-times"></i> Reset
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Claims Card -->
+  <div class="claims-card" *ngIf="activeTab === 'own'">
+    <div class="card-header">
+      <h4><i class="fas fa-user"></i> My Medical Claims</h4>
+    </div>
+    <div class="card-body">
+      <div class="claims-list" *ngIf="ownClaims.length > 0; else noOwnClaims">
+        <div class="claim-item" *ngFor="let claim of ownClaims">
+          <div class="claim-header">
+            <div class="claim-info">
+              <h6>{{ claim.claimType }}</h6>
+              <span class="claim-amount">{{ claim.amount | currency }}</span>
+            </div>
+          </div>
+          <div class="claim-details">
+            <div class="detail-row">
+              <span class="label">Date:</span>
+              <span class="value">{{ claim.date | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Claim ID:</span>
+              <span class="value">#{{ claim.claimId }}</span>
+            </div>
+            <div class="detail-row" *ngIf="hasAttachment(claim.claimId!)">
+              <span class="label">Attachment:</span>
+              <button class="btn btn-sm btn-outline-primary" (click)="viewAttachment(claim.claimId!)">
+                <i [class]="getFileIcon(claim.claimId!)"></i> View File
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noOwnClaims>
+        <div class="no-data">
+          <i class="fas fa-file-medical fa-3x"></i>
+          <h5>No Claims Submitted</h5>
+          <p>You haven't submitted any medical claims yet.</p>
+          <button class="btn btn-primary" (click)="switchTab('submit')">
+            <i class="fas fa-plus"></i> Submit First Claim
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Pending Claims Card -->
+  <div class="claims-card" *ngIf="activeTab === 'pending' && (role === 'HR' || role === 'Manager' || role === 'Admin')">
+    <div class="card-header">
+      <h4><i class="fas fa-clock"></i> Claims Pending Approval</h4>
+    </div>
+    <div class="card-body">
+      <div class="claims-list" *ngIf="pendingClaims.length > 0; else noPendingClaims">
+        <div class="claim-item pending" *ngFor="let claim of pendingClaims">
+          <div class="claim-header">
+            <div class="employee-info">
+              <h6>{{ getEmployeeName(claim.employeeId) }}</h6>
+              <span class="employee-role">{{ getEmployeeRole(claim.employeeId) }}</span>
+            </div>
+          </div>
+          <div class="claim-details">
+            <div class="detail-row">
+              <span class="label">Type:</span>
+              <span class="value">{{ claim.claimType }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Amount:</span>
+              <span class="value amount">{{ claim.amount | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Date:</span>
+              <span class="value">{{ claim.date | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-row" *ngIf="hasAttachment(claim.claimId!)">
+              <span class="label">Attachment:</span>
+              <button class="btn btn-sm btn-outline-primary" (click)="viewAttachment(claim.claimId!)">
+                <i [class]="getFileIcon(claim.claimId!)"></i> View File
+              </button>
+            </div>
+          </div>
+          <div class="claim-actions" *ngIf="canApproveThisClaim(claim)">
+            <button class="btn btn-sm btn-success" (click)="onApprove(claim.claimId!)">
+              <i class="fas fa-check"></i> Approve
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="onReject(claim.claimId!)">
+              <i class="fas fa-times"></i> Reject
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noPendingClaims>
+        <div class="no-data">
+          <i class="fas fa-check-circle fa-3x"></i>
+          <h5>No Pending Claims</h5>
+          <p>All claims have been processed.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Approved Claims Card (Admin Only) -->
+  <div class="claims-card" *ngIf="activeTab === 'approved' && role === 'Admin'">
+    <div class="card-header">
+      <h4><i class="fas fa-check-circle"></i> Approved Claims</h4>
+    </div>
+    <div class="card-body">
+      <div class="claims-list" *ngIf="approvedClaims.length > 0; else noApprovedClaims">
+        <div class="claim-item approved" *ngFor="let claim of approvedClaims">
+          <div class="claim-header">
+            <div class="employee-info">
+              <h6>{{ getEmployeeName(claim.employeeId) }}</h6>
+              <span class="employee-role">{{ getEmployeeRole(claim.employeeId) }}</span>
+            </div>
+            <span class="badge" [ngClass]="claim.status === 'Approved' ? 'badge-approved' : 'badge-rejected'">{{ claim.status }}</span>
+          </div>
+          <div class="claim-details">
+            <div class="detail-row">
+              <span class="label">Type:</span>
+              <span class="value">{{ claim.claimType }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Amount:</span>
+              <span class="value amount">{{ claim.amount | currency }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Date:</span>
+              <span class="value">{{ claim.date | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-row" *ngIf="hasAttachment(claim.claimId!)">
+              <span class="label">Attachment:</span>
+              <button class="btn btn-sm btn-outline-primary" (click)="viewAttachment(claim.claimId!)">
+                <i [class]="getFileIcon(claim.claimId!)"></i> View File
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noApprovedClaims>
+        <div class="no-data">
+          <i class="fas fa-file-medical fa-3x"></i>
+          <h5>No Approved Claims</h5>
+          <p>No claims have been approved yet.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+<!-- Form Modal (if needed for editing) -->
+<div class="content-container" *ngIf="showForm && selectedClaim">
+  <div class="form-header">
+    <h3><i class="fas fa-file-medical"></i> Submit Medical Claim</h3>
+  </div>
+
+  <form class="modern-form" (ngSubmit)="onSave()" #claimForm="ngForm" *ngIf="selectedClaim">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Claim Type *</label>
+        <select [(ngModel)]="selectedClaim.claimType" name="claimType" required class="form-control">
+          <option value="">Select Claim Type</option>
+          <option value="Medical Consultation">Medical Consultation</option>
+          <option value="Prescription Medicine">Prescription Medicine</option>
+          <option value="Diagnostic Tests">Diagnostic Tests</option>
+          <option value="Surgery">Surgery</option>
+          <option value="Emergency Treatment">Emergency Treatment</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount *</label>
+        <input type="number" [(ngModel)]="selectedClaim.amount" name="amount" required 
+               class="form-control" min="0" step="0.01" placeholder="Enter amount">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        <input type="date" [(ngModel)]="selectedClaim.date" name="date" required class="form-control">
+      </div>
+
+      <div class="form-group full-width">
+        <label class="form-label">Receipt/Document Upload</label>
+        <input type="file" (change)="onFileSelected($event)" class="form-control" 
+               accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+        <small class="form-text">Upload receipt or supporting document</small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="!claimForm.form.valid">
+        <i class="fas fa-save"></i> Submit Claim
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </form>
+</div>

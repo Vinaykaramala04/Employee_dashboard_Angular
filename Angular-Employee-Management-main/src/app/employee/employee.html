@@ -1,0 +1,307 @@
+<!-- Employee List View -->
+<div class="content-container" *ngIf="!showForm && !showDetails">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>{{ canViewAllEmployees() ? 'Employee List' : 'My Profile' }}</h3>
+    </div>
+    <button *ngIf="canAddEmployee()" class="btn btn-primary" (click)="onNew()">
+      <i class="fas fa-plus"></i> Add Employee
+    </button>
+  </div>
+
+  <div class="employees-grid" *ngIf="employees.length > 0; else noEmployees">
+    <div *ngFor="let emp of employees" class="employee-card" (click)="onEmployeeClick(emp)">
+      <div class="employee-avatar">
+        <img [src]="imageService.getImageWithFallback(emp.profileImagePath, 'employee')" 
+             alt="Profile" 
+             (error)="imageService.handleImageError($event, 'employee')">
+      </div>
+      <div class="employee-info">
+        <h5>{{ emp.name }}</h5>
+        <span *ngIf="isOwnProfile(emp)" class="badge bg-info">You</span>
+        <p class="employee-email">{{ emp.email }}</p>
+        <p class="employee-role">{{ emp.availabilityStatus }}</p>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noEmployees>
+    <div class="no-data">
+      <i class="fas fa-users fa-3x"></i>
+      <h4>No Employees Found</h4>
+      <p>Start by adding your first employee to the system.</p>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Employee Details View -->
+<div class="content-container" *ngIf="showDetails && selectedEmployee">
+  <div class="details-header">
+    <button class="btn btn-secondary" (click)="closeDetails()">← Back to List</button>
+    <h3>Employee Details</h3>
+  </div>
+
+  <div class="employee-details-card">
+    <div class="employee-profile-section">
+      <div class="profile-image">
+        <img [src]="imageService.getImageWithFallback(selectedEmployee.profileImagePath, 'employee')" 
+             alt="Profile" 
+             (error)="imageService.handleImageError($event, 'employee')">
+      </div>
+      <div class="profile-info">
+        <h2>{{ selectedEmployee.name }}</h2>
+        <p class="employee-id">Employee ID: {{ selectedEmployee.employeeId }}</p>
+        <span class="status-badge" [class]="'status-' + selectedEmployee.availabilityStatus.toLowerCase()">
+          {{ selectedEmployee.availabilityStatus }}
+        </span>
+      </div>
+    </div>
+
+    <div class="details-sections">
+      <!-- Personal Information -->
+      <div class="detail-section">
+        <h4><i class="fas fa-user"></i> Personal Information</h4>
+        <div class="detail-grid">
+          <div class="detail-item" *ngIf="selectedEmployee.dateOfBirth">
+            <label>Date of Birth:</label>
+            <span>{{ selectedEmployee.dateOfBirth | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.gender">
+            <label>Gender:</label>
+            <span>{{ selectedEmployee.gender }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.maritalStatus">
+            <label>Marital Status:</label>
+            <span>{{ selectedEmployee.maritalStatus }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="detail-section">
+        <h4><i class="fas fa-envelope"></i> Contact Information</h4>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Email:</label>
+            <span>{{ selectedEmployee.email }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Phone:</label>
+            <span>{{ selectedEmployee.phone }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.alternatePhone">
+            <label>Alternate Phone:</label>
+            <span>{{ selectedEmployee.alternatePhone }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.address">
+            <label>Address:</label>
+            <span>{{ selectedEmployee.address }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.city">
+            <label>City:</label>
+            <span>{{ selectedEmployee.city }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.state">
+            <label>State:</label>
+            <span>{{ selectedEmployee.state }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.zipCode">
+            <label>ZIP Code:</label>
+            <span>{{ selectedEmployee.zipCode }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="detail-section" *ngIf="selectedEmployee.emergencyContactName">
+        <h4><i class="fas fa-exclamation-triangle"></i> Emergency Contact</h4>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Contact Name:</label>
+            <span>{{ selectedEmployee.emergencyContactName }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.emergencyContactPhone">
+            <label>Contact Phone:</label>
+            <span>{{ selectedEmployee.emergencyContactPhone }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.emergencyContactRelation">
+            <label>Relationship:</label>
+            <span>{{ selectedEmployee.emergencyContactRelation }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Information -->
+      <div class="detail-section">
+        <h4><i class="fas fa-briefcase"></i> Professional Information</h4>
+        <div class="detail-grid">
+          <div class="detail-item" *ngIf="selectedEmployee.education">
+            <label>Education:</label>
+            <span>{{ selectedEmployee.education }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.experience">
+            <label>Experience:</label>
+            <span>{{ selectedEmployee.experience }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.previousCompany">
+            <label>Previous Company:</label>
+            <span>{{ selectedEmployee.previousCompany }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.expectedSalary">
+            <label>Expected Salary:</label>
+            <span>{{ selectedEmployee.expectedSalary | currency }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmployee.availableFrom">
+            <label>Available From:</label>
+            <span>{{ selectedEmployee.availableFrom | date:'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills -->
+      <div class="detail-section" *ngIf="selectedEmployee.skills">
+        <h4><i class="fas fa-cogs"></i> Skills</h4>
+        <div class="skills-display">
+          <p>{{ selectedEmployee.skills }}</p>
+        </div>
+      </div>
+
+      <!-- Employment Details -->
+      <div class="detail-section">
+        <h4><i class="fas fa-building"></i> Employment Details</h4>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Date of Joining:</label>
+            <span>{{ selectedEmployee.dateOfJoining | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-item" *ngIf="canViewSalary()">
+            <label>Current Salary:</label>
+            <span>{{ selectedEmployee.salary | currency }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Department ID:</label>
+            <span>{{ selectedEmployee.departmentId }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Role ID:</label>
+            <span>{{ selectedEmployee.roleId }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Status:</label>
+            <span>{{ selectedEmployee.isActive ? 'Active' : 'Inactive' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="detail-section" *ngIf="selectedEmployee.resumePath">
+        <h4><i class="fas fa-file"></i> Documents</h4>
+        <div class="documents-display">
+          <div class="document-item">
+            <i class="fas fa-file-pdf"></i>
+            <a [href]="selectedEmployee.resumePath" target="_blank">View Resume</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-actions" *ngIf="canEditEmployee(selectedEmployee) || canDeleteEmployee(selectedEmployee)">
+      <button *ngIf="canEditEmployee(selectedEmployee)" 
+              class="btn btn-warning" 
+              (click)="onEdit(selectedEmployee)">
+        <i class="fas fa-edit"></i> Edit Employee
+      </button>
+      <button *ngIf="canDeleteEmployee(selectedEmployee)" 
+              class="btn btn-warning" 
+              [class.ms-3]="canEditEmployee(selectedEmployee)"
+              (click)="onDelete(selectedEmployee.employeeId)">
+        <i class="fas fa-trash"></i> Delete Employee
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Employee Form -->
+<div class="content-container" *ngIf="showForm && selectedEmployee">
+  <div class="form-header">
+    <h3>
+      <i class="fas fa-{{ selectedEmployee.employeeId === 0 ? 'plus' : 'edit' }}"></i>
+      {{ selectedEmployee.employeeId === 0 ? 'Add New Employee' : 'Edit Employee' }}
+    </h3>
+  </div>
+
+  <form class="modern-form" (ngSubmit)="onSave()" #empForm="ngForm" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label>Name</label>
+      <input type="text" [(ngModel)]="selectedEmployee.name" name="name" required class="form-control" />
+    </div>
+
+    <div class="mb-3">
+      <label for="department">Department</label>
+      <select id="department" class="form-control"
+              [(ngModel)]="selectedEmployee.departmentId"
+              name="departmentId">
+        <option *ngFor="let dept of departments" [value]="dept.departmentId">
+          {{ dept.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Email</label>
+      <input type="email" [(ngModel)]="selectedEmployee.email" name="email" required class="form-control" />
+    </div>
+
+    <div class="mb-3">
+      <label>Phone</label>
+      <input type="text" [(ngModel)]="selectedEmployee.phone" name="phone" required class="form-control" />
+    </div>
+
+    <div *ngIf="canViewSalary()" class="mb-3">
+      <label>Salary</label>
+      <input type="number" [(ngModel)]="selectedEmployee.salary" name="salary" required class="form-control" />
+    </div>
+
+    <div class="mb-3">
+      <label>Date of Joining</label>
+      <input type="date" [(ngModel)]="selectedEmployee.dateOfJoining" name="dateOfJoining" required class="form-control" />
+    </div>
+
+    <div class="mb-3">
+      <label>Status</label>
+      <select [(ngModel)]="selectedEmployee.availabilityStatus" name="availabilityStatus" class="form-control">
+        <option value="Available">Available</option>
+        <option value="Busy">Busy</option>
+        <option value="On Leave">On Leave</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Profile Image</label>
+      <input type="file" (change)="onFileSelected($event)" class="form-control" />
+      <div class="mt-2">
+        <img [src]="imageService.getImageWithFallback(selectedEmployee?.profileImagePath, 'employee')" 
+             alt="Profile" 
+             width="100" 
+             (error)="imageService.handleImageError($event, 'employee')" />
+      </div>
+    </div>
+
+    <div *ngIf="canViewAllEmployees()" class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" [(ngModel)]="selectedEmployee!.isActive" name="isActive" />
+      <label class="form-check-label">Is Active</label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success" [disabled]="!empForm.form.valid">
+        <i class="fas fa-save"></i> Save Employee
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </form>
+</div>

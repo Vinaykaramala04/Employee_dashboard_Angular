@@ -1,0 +1,31 @@
+export interface Employee {
+  employeeId: number;
+  name: string;
+  email: string;
+  phone: string;
+  alternatePhone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  maritalStatus?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  emergencyContactRelation?: string;
+  education?: string;
+  experience?: string;
+  previousCompany?: string;
+  skills?: string;
+  expectedSalary?: number;
+  availableFrom?: string;
+  salary: number;
+  dateOfJoining: string;
+  availabilityStatus: string;
+  departmentId?: number;
+  roleId?: number;
+  profileImagePath?: string;
+  resumePath?: string;
+  isActive: boolean;
+}

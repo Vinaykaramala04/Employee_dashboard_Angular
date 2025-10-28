@@ -1,0 +1,197 @@
+<!-- Employee List View -->
+<div class="content-container" *ngIf="!selectedAttendance && !showEmployeeAttendance">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="goBackToDashboard()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h3>{{ role === 'Developer' || role === 'Tester' ? 'My Attendance' : 'Employee Attendance' }}</h3>
+    </div>
+  </div>
+
+  <!-- Search Section -->
+  <div class="search-card">
+    <div class="search-header">
+      <h5><i class="fas fa-search"></i> Search & Filter</h5>
+    </div>
+    <div class="search-content">
+      <div class="search-grid">
+        <div class="search-item">
+          <label class="form-label">Search by Date:</label>
+          <input type="date" class="form-control" [(ngModel)]="searchDate" placeholder="Select date">
+        </div>
+        <div class="search-item" *ngIf="role === 'Admin' || role === 'Manager' || role === 'HR'">
+          <label class="form-label">Filter by Employee:</label>
+          <select class="form-control" [(ngModel)]="selectedEmployeeId">
+            <option [value]="null">All Employees</option>
+            <option *ngFor="let emp of employees" [value]="emp.employeeId">
+              {{ emp.name }} ({{ emp.employeeId }})
+            </option>
+          </select>
+        </div>
+        <div class="search-actions">
+          <button class="btn btn-primary" (click)="onSearch()">
+            <i class="fas fa-search"></i> Search
+          </button>
+          <button class="btn btn-secondary" (click)="clearSearch()">
+            <i class="fas fa-times"></i> Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Table -->
+  <div class="table-container" *ngIf="attendances.length > 0; else noAttendance">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Employee Name</th>
+          <th>Date</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Status</th>
+          <th *ngIf="role === 'Admin' || role === 'Manager' || role === 'HR'">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let attendance of attendances">
+          <td>{{ attendance.employeeId }}</td>
+          <td>{{ getEmployeeName(attendance.employeeId) }}</td>
+          <td>{{ attendance.date | date:'mediumDate' }}</td>
+          <td>{{ attendance.checkIn || '-' }}</td>
+          <td>{{ attendance.checkOut || '-' }}</td>
+          <td>
+            <span class="badge" [class]="'badge-' + attendance.status.toLowerCase()">
+              {{ attendance.status }}
+            </span>
+          </td>
+          <td *ngIf="role === 'Admin' || role === 'Manager' || role === 'HR'">
+            <button class="btn btn-sm btn-warning me-1" (click)="onSelect(attendance)">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="onDelete(attendance.attendanceId)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-template #noAttendance>
+    <div class="no-data">
+      <i class="fas fa-clock fa-3x"></i>
+      <h4>No Attendance Records</h4>
+      <p>No attendance records found. Try adjusting your search criteria.</p>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Employee Attendance Details -->
+<div class="content-container" *ngIf="showEmployeeAttendance && !selectedAttendance">
+  <div class="list-header">
+    <div class="header-left">
+      <button class="btn btn-outline-secondary me-3" (click)="backToEmployeeList()">
+        <i class="fas fa-arrow-left"></i> Back to Employees
+      </button>
+      <h3>Attendance Records - Employee ID: {{ selectedEmployeeId }}</h3>
+    </div>
+  </div>
+
+  <!-- Attendance Table -->
+  <div class="table-container" *ngIf="selectedEmployeeAttendances.length > 0; else noAttendance">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Status</th>
+          <th *ngIf="role === 'Admin' || role === 'Manager' || role === 'HR'">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let attendance of selectedEmployeeAttendances">
+          <td>{{ attendance.date | date:'mediumDate' }}</td>
+          <td>{{ attendance.checkIn || '-' }}</td>
+          <td>{{ attendance.checkOut || '-' }}</td>
+          <td>
+            <span class="badge" [class]="'badge-' + attendance.status.toLowerCase()">
+              {{ attendance.status }}
+            </span>
+          </td>
+          <td *ngIf="role === 'Admin' || role === 'Manager' || role === 'HR'">
+            <button class="btn btn-sm btn-warning me-1" (click)="onSelect(attendance)">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="onDelete(attendance.attendanceId)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-template #noAttendance>
+    <div class="no-data">
+      <i class="fas fa-clock fa-3x"></i>
+      <h4>No Attendance Records</h4>
+      <p>No attendance records found for this employee.</p>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Attendance Form -->
+<div class="content-container" *ngIf="selectedAttendance">
+  <div class="form-header">
+    <h3>
+      <i class="fas fa-{{ selectedAttendance.attendanceId === 0 ? 'plus' : 'edit' }}"></i>
+      {{ selectedAttendance.attendanceId === 0 ? 'Add Attendance Record' : 'Edit Attendance Record' }}
+    </h3>
+  </div>
+
+  <form class="modern-form" (ngSubmit)="onSave()" #attendanceForm="ngForm">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control" [(ngModel)]="selectedAttendance.date" name="date" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Employee ID</label>
+        <input type="number" class="form-control" [(ngModel)]="selectedAttendance.employeeId" name="employeeId" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Check In Time</label>
+        <input type="time" class="form-control" [(ngModel)]="selectedAttendance.checkIn" name="checkIn">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Check Out Time</label>
+        <input type="time" class="form-control" [(ngModel)]="selectedAttendance.checkOut" name="checkOut">
+      </div>
+      
+      <div class="form-group full-width">
+        <label class="form-label">Status</label>
+        <select class="form-control" [(ngModel)]="selectedAttendance.status" name="status" required>
+          <option value="Present">Present</option>
+          <option value="Absent">Absent</option>
+          <option value="Leave">Leave</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success" [disabled]="!attendanceForm.form.valid">
+        <i class="fas fa-save"></i> Save Record
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="cancelForm()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </form>
+</div>

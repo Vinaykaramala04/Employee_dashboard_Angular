@@ -1,0 +1,349 @@
+<div class="profile-container">
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <button class="btn btn-secondary" (click)="goBackToDashboard()">← Back to Dashboard</button>
+    <h2>My Profile</h2>
+  </div>
+
+  <!-- Profile View Mode -->
+  <div *ngIf="!editMode && !changePasswordMode && currentEmployee" class="profile-view">
+    <div class="profile-card">
+      <!-- Profile Image Section -->
+      <div class="profile-image-section">
+        <div class="profile-image-large">
+          <img *ngIf="currentEmployee.profileImagePath" [src]="currentEmployee.profileImagePath" alt="Profile">
+          <i *ngIf="!currentEmployee.profileImagePath" class="fas fa-user fa-4x"></i>
+        </div>
+        <div class="profile-basic-info">
+          <h3>{{ currentEmployee.name }}</h3>
+          <p class="employee-id">Employee ID: {{ currentEmployee.employeeId }}</p>
+          <p class="employee-email">{{ currentEmployee.email }}</p>
+          <span class="status-badge" [class]="'status-' + currentEmployee.availabilityStatus.toLowerCase()">
+            {{ currentEmployee.availabilityStatus }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Profile Actions -->
+      <div class="profile-actions">
+        <button class="btn btn-primary" (click)="onEdit()">
+          <i class="fas fa-edit"></i> Edit Profile
+        </button>
+        <button class="btn btn-warning ms-2" (click)="onChangePassword()">
+          <i class="fas fa-key"></i> Change Password
+        </button>
+      </div>
+
+      <!-- Profile Details -->
+      <div class="profile-details">
+        <!-- Personal Information -->
+        <div class="detail-section">
+          <h4><i class="fas fa-user"></i> Personal Information</h4>
+          <div class="detail-grid">
+            <div class="detail-item" *ngIf="currentEmployee.dateOfBirth">
+              <label>Date of Birth:</label>
+              <span>{{ currentEmployee.dateOfBirth | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.gender">
+              <label>Gender:</label>
+              <span>{{ currentEmployee.gender }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.maritalStatus">
+              <label>Marital Status:</label>
+              <span>{{ currentEmployee.maritalStatus }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="detail-section">
+          <h4><i class="fas fa-phone"></i> Contact Information</h4>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Phone:</label>
+              <span>{{ currentEmployee.phone }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.alternatePhone">
+              <label>Alternate Phone:</label>
+              <span>{{ currentEmployee.alternatePhone }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.address">
+              <label>Address:</label>
+              <span>{{ currentEmployee.address }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.city">
+              <label>City:</label>
+              <span>{{ currentEmployee.city }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.state">
+              <label>State:</label>
+              <span>{{ currentEmployee.state }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.zipCode">
+              <label>ZIP Code:</label>
+              <span>{{ currentEmployee.zipCode }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="detail-section" *ngIf="currentEmployee.emergencyContactName">
+          <h4><i class="fas fa-exclamation-triangle"></i> Emergency Contact</h4>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Contact Name:</label>
+              <span>{{ currentEmployee.emergencyContactName }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.emergencyContactPhone">
+              <label>Contact Phone:</label>
+              <span>{{ currentEmployee.emergencyContactPhone }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.emergencyContactRelation">
+              <label>Relationship:</label>
+              <span>{{ currentEmployee.emergencyContactRelation }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Professional Information -->
+        <div class="detail-section">
+          <h4><i class="fas fa-briefcase"></i> Professional Information</h4>
+          <div class="detail-grid">
+            <div class="detail-item" *ngIf="currentEmployee.education">
+              <label>Education:</label>
+              <span>{{ currentEmployee.education }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.experience">
+              <label>Experience:</label>
+              <span>{{ currentEmployee.experience }}</span>
+            </div>
+            <div class="detail-item" *ngIf="currentEmployee.previousCompany">
+              <label>Previous Company:</label>
+              <span>{{ currentEmployee.previousCompany }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Date of Joining:</label>
+              <span>{{ currentEmployee.dateOfJoining | date:'mediumDate' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="detail-section" *ngIf="currentEmployee.skills">
+          <h4><i class="fas fa-cogs"></i> Skills</h4>
+          <div class="skills-display">
+            <p>{{ currentEmployee.skills }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Mode -->
+  <div *ngIf="editMode && currentEmployee" class="profile-edit">
+    <div class="edit-header">
+      <h3>Edit Profile</h3>
+    </div>
+
+    <form (ngSubmit)="onSave()" #profileForm="ngForm" class="edit-form">
+      <!-- Personal Information -->
+      <div class="form-section">
+        <h4>Personal Information</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" [(ngModel)]="currentEmployee.name" name="name" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" [(ngModel)]="currentEmployee.dateOfBirth" name="dateOfBirth" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Gender</label>
+            <select [(ngModel)]="currentEmployee.gender" name="gender" class="form-control">
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Marital Status</label>
+            <select [(ngModel)]="currentEmployee.maritalStatus" name="maritalStatus" class="form-control">
+              <option value="">Select Status</option>
+              <option value="Single">Single</option>
+              <option value="Married">Married</option>
+              <option value="Divorced">Divorced</option>
+              <option value="Widowed">Widowed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="form-section">
+        <h4>Contact Information</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="tel" [(ngModel)]="currentEmployee.phone" name="phone" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Alternate Phone</label>
+            <input type="tel" [(ngModel)]="currentEmployee.alternatePhone" name="alternatePhone" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea [(ngModel)]="currentEmployee.address" name="address" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" [(ngModel)]="currentEmployee.city" name="city" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <input type="text" [(ngModel)]="currentEmployee.state" name="state" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>ZIP Code</label>
+            <input type="text" [(ngModel)]="currentEmployee.zipCode" name="zipCode" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="form-section">
+        <h4>Emergency Contact</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Contact Name</label>
+            <input type="text" [(ngModel)]="currentEmployee.emergencyContactName" name="emergencyContactName" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Contact Phone</label>
+            <input type="tel" [(ngModel)]="currentEmployee.emergencyContactPhone" name="emergencyContactPhone" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Relationship</label>
+            <select [(ngModel)]="currentEmployee.emergencyContactRelation" name="emergencyContactRelation" class="form-control">
+              <option value="">Select Relationship</option>
+              <option value="Parent">Parent</option>
+              <option value="Spouse">Spouse</option>
+              <option value="Sibling">Sibling</option>
+              <option value="Friend">Friend</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Information -->
+      <div class="form-section">
+        <h4>Professional Information</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Education</label>
+            <select [(ngModel)]="currentEmployee.education" name="education" class="form-control">
+              <option value="">Select Education</option>
+              <option value="High School">High School</option>
+              <option value="Bachelor's Degree">Bachelor's Degree</option>
+              <option value="Master's Degree">Master's Degree</option>
+              <option value="PhD">PhD</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Experience</label>
+            <select [(ngModel)]="currentEmployee.experience" name="experience" class="form-control">
+              <option value="">Select Experience</option>
+              <option value="Fresher">Fresher (0 years)</option>
+              <option value="1-2 years">1-2 years</option>
+              <option value="3-5 years">3-5 years</option>
+              <option value="5-10 years">5-10 years</option>
+              <option value="10+ years">10+ years</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Previous Company</label>
+          <input type="text" [(ngModel)]="currentEmployee.previousCompany" name="previousCompany" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Skills</label>
+          <textarea [(ngModel)]="currentEmployee.skills" name="skills" rows="3" class="form-control" placeholder="List your key skills"></textarea>
+        </div>
+      </div>
+
+      <!-- Profile Image -->
+      <div class="form-section">
+        <h4>Profile Image</h4>
+        <div class="form-group">
+          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control">
+          <div class="current-image" *ngIf="currentEmployee.profileImagePath">
+            <img [src]="currentEmployee.profileImagePath" alt="Current Profile" width="100">
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success" [disabled]="!profileForm.form.valid">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="onCancel()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Change Password Mode -->
+  <div *ngIf="changePasswordMode" class="password-change">
+    <div class="password-header">
+      <h3>Change Password</h3>
+    </div>
+
+    <form (ngSubmit)="onSavePassword()" #passwordForm="ngForm" class="password-form">
+      <div class="form-group">
+        <label>Current Password *</label>
+        <div class="password-input-group">
+          <input [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="passwordData.currentPassword" name="currentPassword" required class="form-control">
+          <button type="button" class="password-toggle-btn" (click)="toggleCurrentPasswordVisibility()">
+            <i [class]="showCurrentPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>New Password *</label>
+        <div class="password-input-group">
+          <input [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="passwordData.newPassword" name="newPassword" required minlength="6" class="form-control">
+          <button type="button" class="password-toggle-btn" (click)="toggleNewPasswordVisibility()">
+            <i [class]="showNewPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password *</label>
+        <div class="password-input-group">
+          <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="passwordData.confirmPassword" name="confirmPassword" required class="form-control">
+          <button type="button" class="password-toggle-btn" (click)="toggleConfirmPasswordVisibility()">
+            <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success" [disabled]="!passwordForm.form.valid">
+          <i class="fas fa-key"></i> Change Password
+        </button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="onCancelPassword()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

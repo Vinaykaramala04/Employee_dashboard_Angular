@@ -1,0 +1,229 @@
+<div class="requests-container">
+  <!-- Main List View -->
+  <div *ngIf="!showDetails">
+    <div class="requests-header">
+      <h3>Pending Employee Requests</h3>
+      <p>Review and approve new employee registration requests</p>
+      <button class="btn btn-secondary" (click)="goBackToDashboard()">← Back to Dashboard</button>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && pendingRequests.length === 0" class="no-requests">
+      <i class="fas fa-inbox fa-3x"></i>
+      <h4>No Pending Requests</h4>
+      <p>All employee registration requests have been processed.</p>
+    </div>
+
+    <div *ngIf="!isLoading && pendingRequests.length > 0" class="requests-grid">
+      <div *ngFor="let request of pendingRequests" class="request-card">
+        <div class="request-header">
+          <div class="request-avatar">
+            <img *ngIf="request.profileImagePath" [src]="request.profileImagePath" alt="Profile">
+            <i *ngIf="!request.profileImagePath" class="fas fa-user"></i>
+          </div>
+          <div class="request-info">
+            <h5>{{ request.name }}</h5>
+            <span class="badge bg-warning">{{ request.status }}</span>
+          </div>
+        </div>
+
+        <div class="request-summary">
+          <div class="detail-item">
+            <i class="fas fa-envelope"></i>
+            <span>{{ request.email }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-phone"></i>
+            <span>{{ request.phone }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-briefcase"></i>
+            <span>{{ request.requestedRole }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-calendar"></i>
+            <span>{{ request.requestDate | date:'short' }}</span>
+          </div>
+        </div>
+
+        <div class="request-actions">
+          <button 
+            class="btn btn-info btn-sm" 
+            (click)="viewDetails(request)">
+            <i class="fas fa-eye"></i> View Details
+          </button>
+          <button 
+            class="btn btn-success btn-sm ms-2" 
+            (click)="approveRequest(request.requestId!)">
+            <i class="fas fa-check"></i> Approve
+          </button>
+          <button 
+            class="btn btn-danger btn-sm ms-2" 
+            (click)="rejectRequest(request.requestId!)">
+            <i class="fas fa-times"></i> Reject
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed View -->
+  <div *ngIf="showDetails && selectedRequest" class="details-view">
+    <div class="details-header">
+      <button class="btn btn-secondary" (click)="closeDetails()">← Back to List</button>
+      <h3>Employee Registration Details</h3>
+    </div>
+
+    <div class="details-card">
+      <!-- Personal Information -->
+      <div class="detail-section">
+        <h4><i class="fas fa-user"></i> Personal Information</h4>
+        <div class="detail-grid">
+          <div class="detail-row">
+            <label>Full Name:</label>
+            <span>{{ selectedRequest.name }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Email:</label>
+            <span>{{ selectedRequest.email }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Date of Birth:</label>
+            <span>{{ selectedRequest.dateOfBirth | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Gender:</label>
+            <span>{{ selectedRequest.gender }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Marital Status:</label>
+            <span>{{ selectedRequest.maritalStatus }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="detail-section">
+        <h4><i class="fas fa-phone"></i> Contact Information</h4>
+        <div class="detail-grid">
+          <div class="detail-row">
+            <label>Phone:</label>
+            <span>{{ selectedRequest.phone }}</span>
+          </div>
+          <div class="detail-row" *ngIf="selectedRequest.alternatePhone">
+            <label>Alternate Phone:</label>
+            <span>{{ selectedRequest.alternatePhone }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Address:</label>
+            <span>{{ selectedRequest.address }}</span>
+          </div>
+          <div class="detail-row">
+            <label>City:</label>
+            <span>{{ selectedRequest.city }}</span>
+          </div>
+          <div class="detail-row">
+            <label>State:</label>
+            <span>{{ selectedRequest.state }}</span>
+          </div>
+          <div class="detail-row">
+            <label>ZIP Code:</label>
+            <span>{{ selectedRequest.zipCode }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="detail-section">
+        <h4><i class="fas fa-exclamation-triangle"></i> Emergency Contact</h4>
+        <div class="detail-grid">
+          <div class="detail-row">
+            <label>Contact Name:</label>
+            <span>{{ selectedRequest.emergencyContactName }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Contact Phone:</label>
+            <span>{{ selectedRequest.emergencyContactPhone }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Relationship:</label>
+            <span>{{ selectedRequest.emergencyContactRelation }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Information -->
+      <div class="detail-section">
+        <h4><i class="fas fa-briefcase"></i> Professional Information</h4>
+        <div class="detail-grid">
+          <div class="detail-row">
+            <label>Education:</label>
+            <span>{{ selectedRequest.education }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Experience:</label>
+            <span>{{ selectedRequest.experience }}</span>
+          </div>
+          <div class="detail-row" *ngIf="selectedRequest.previousCompany">
+            <label>Previous Company:</label>
+            <span>{{ selectedRequest.previousCompany }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Requested Role:</label>
+            <span>{{ selectedRequest.requestedRole }}</span>
+          </div>
+          <div class="detail-row" *ngIf="selectedRequest.expectedSalary">
+            <label>Expected Salary:</label>
+            <span>${{ selectedRequest.expectedSalary | number }}</span>
+          </div>
+          <div class="detail-row">
+            <label>Available From:</label>
+            <span>{{ selectedRequest.availableFrom | date:'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills -->
+      <div class="detail-section">
+        <h4><i class="fas fa-cogs"></i> Skills</h4>
+        <div class="skills-container">
+          <p>{{ selectedRequest.skills }}</p>
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="detail-section" *ngIf="selectedRequest.profileImagePath || selectedRequest.resumePath">
+        <h4><i class="fas fa-file"></i> Documents</h4>
+        <div class="documents-container">
+          <div *ngIf="selectedRequest.profileImagePath" class="document-item">
+            <i class="fas fa-image"></i>
+            <a [href]="selectedRequest.profileImagePath" target="_blank">View Profile Image</a>
+          </div>
+          <div *ngIf="selectedRequest.resumePath" class="document-item">
+            <i class="fas fa-file-pdf"></i>
+            <a [href]="selectedRequest.resumePath" target="_blank">View Resume</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="detail-actions">
+        <button 
+          class="btn btn-success" 
+          (click)="approveRequest(selectedRequest.requestId!)">
+          <i class="fas fa-check"></i> Approve Request
+        </button>
+        <button 
+          class="btn btn-danger ms-3" 
+          (click)="rejectRequest(selectedRequest.requestId!)">
+          <i class="fas fa-times"></i> Reject Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

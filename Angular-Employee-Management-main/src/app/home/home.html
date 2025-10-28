@@ -1,0 +1,119 @@
+<!-- Floating Background Elements -->
+<div class="floating-elements">
+  <div class="floating-icon icon-1"><i class="fas fa-users"></i></div>
+  <div class="floating-icon icon-2"><i class="fas fa-chart-bar"></i></div>
+  <div class="floating-icon icon-3"><i class="fas fa-cogs"></i></div>
+  <div class="floating-icon icon-4"><i class="fas fa-briefcase"></i></div>
+  <div class="floating-icon icon-5"><i class="fas fa-calendar-alt"></i></div>
+  <div class="floating-icon icon-6"><i class="fas fa-shield-alt"></i></div>
+</div>
+
+<!-- Geometric Shapes -->
+<div class="geometric-shapes">
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+  <div class="shape shape-4"></div>
+  <div class="shape shape-5"></div>
+</div>
+
+<!-- Animated Wave Background -->
+<div class="wave-background">
+  <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" class="shape-fill"></path>
+    <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" class="shape-fill"></path>
+    <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" class="shape-fill"></path>
+  </svg>
+</div>
+
+<!-- Hero Section -->
+<div class="hero-section">
+  <div class="hero-content">
+
+    
+
+    
+    <div class="slides-container">
+      <div class="slide slide-1" [class.active]="currentSlide === 0">
+        <h1 class="slide-title green-text">StaffSync</h1>
+        <p class="slide-subtitle green-text">Modern Employee Management Solution</p>
+        <p class="slide-description">Streamline your workforce with cutting-edge technology</p>
+      </div>
+      
+      <div class="slide slide-2" [class.active]="currentSlide === 1">
+        <h1 class="slide-title blue-text">Employee Management</h1>
+        <p class="slide-subtitle blue-text">Comprehensive HR Platform</p>
+        <p class="slide-description">Manage payroll, projects, and team collaboration seamlessly</p>
+      </div>
+      
+      <div class="slide slide-3" [class.active]="currentSlide === 2">
+        <h1 class="slide-title green-text">StaffSync Pro</h1>
+        <p class="slide-subtitle green-text">Enterprise-Grade Solution</p>
+        <p class="slide-description">Advanced analytics and reporting for data-driven decisions</p>
+      </div>
+    </div>
+    
+    <div class="slide-indicators">
+      <span class="indicator" [class.active]="currentSlide === 0" (click)="goToSlide(0)"></span>
+      <span class="indicator" [class.active]="currentSlide === 1" (click)="goToSlide(1)"></span>
+      <span class="indicator" [class.active]="currentSlide === 2" (click)="goToSlide(2)"></span>
+    </div>
+    
+    <div class="hero-buttons" *ngIf="authService.isLoggedIn()">
+      <button class="btn btn-success btn-lg" routerLink="/dashboard">
+        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Professional Footer -->
+<footer class="main-footer">
+  <div class="footer-content">
+    <div class="footer-section">
+      <div class="footer-logo">
+        <div class="logo-crystal">
+          <div class="crystal-shape">
+            <div class="facet facet-1"></div>
+            <div class="facet facet-2"></div>
+            <div class="facet facet-3"></div>
+          </div>
+        </div>
+        <h4>StaffSync</h4>
+      </div>
+      <p>Modern Employee Management Solution for the digital workplace.</p>
+    </div>
+    
+    <div class="footer-section">
+      <h4>Features</h4>
+      <ul>
+        <li>Employee Management</li>
+        <li>Payroll Processing</li>
+        <li>Project Tracking</li>
+        <li>Medical Claims</li>
+      </ul>
+    </div>
+    
+    <div class="footer-section">
+      <h4>Support</h4>
+      <ul>
+        <li>Help Center</li>
+        <li>Documentation</li>
+        <li>Contact Support</li>
+        <li>System Status</li>
+      </ul>
+    </div>
+    
+    <div class="footer-section">
+      <h4>Contact</h4>
+      <p><i class="fas fa-envelope"></i> support@staffsync.com</p>
+      <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+      <p><i class="fas fa-map-marker-alt"></i> San Francisco, CA</p>
+    </div>
+  </div>
+  
+  <div class="footer-bottom">
+    <p>&copy; 2024 StaffSync. All rights reserved. | Built with Angular & .NET</p>
+  </div>
+</footer>
+

@@ -1,0 +1,260 @@
+/* Modern Navbar Styling */
+.modern-navbar {
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-bottom: 2px solid #00a86b;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 0;
+}
+
+.navbar-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #333;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* StaffSync Crystal Logo */
+.logo-crystal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.crystal-shape {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  transform: rotate(45deg);
+}
+
+.facet {
+  position: absolute;
+  border-radius: 4px;
+  animation: crystalGlow 3s ease-in-out infinite;
+}
+
+.facet-1 {
+  width: 20px;
+  height: 20px;
+  background: #00a86b;
+  top: 0;
+  left: 6px;
+  animation-delay: 0s;
+}
+
+.facet-2 {
+  width: 16px;
+  height: 16px;
+  background: #0066cc;
+  top: 8px;
+  left: 0;
+  animation-delay: 0.5s;
+}
+
+.facet-3 {
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  top: 10px;
+  right: 0;
+  animation-delay: 1s;
+}
+
+@keyframes crystalGlow {
+  0%, 100% { 
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.brand-text {
+  cursor: pointer;
+  transition: color 0.3s ease;
+  text-decoration: none;
+  color: #333;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.brand-text:hover {
+  color: #00a86b;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-dashboard {
+  background: rgba(0, 168, 107, 0.1);
+  border: 1px solid rgba(0, 168, 107, 0.3);
+  color: #00a86b;
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-dashboard:hover {
+  background: #00a86b;
+  border-color: #00a86b;
+  transform: translateY(-2px);
+  color: white;
+  text-decoration: none;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #333;
+  background: rgba(0, 168, 107, 0.1);
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  border: 1px solid rgba(0, 168, 107, 0.2);
+}
+
+.user-profile i {
+  font-size: 1.5rem;
+  color: #00a86b;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-details strong {
+  font-size: 0.9rem;
+}
+
+.user-details small {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-logout {
+  background: rgba(220, 53, 69, 0.1);
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  color: #dc3545;
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-logout:hover {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Global Body Styling */
+body {
+  background: #f0fff0;
+  min-height: 100vh;
+}
+
+/* Container Adjustments */
+.container {
+  margin-top: 0 !important;
+  padding-top: 2rem;
+  background: transparent;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .navbar-container {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .navbar-brand {
+    font-size: 1.2rem;
+  }
+  
+  .logo-crystal {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .crystal-shape {
+    width: 24px;
+    height: 24px;
+  }
+  
+  .user-info {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .user-details {
+    display: none;
+  }
+  
+  .btn-dashboard,
+  .btn-logout {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-container {
+    padding: 0.75rem;
+  }
+  
+  .navbar-brand {
+    font-size: 1rem;
+  }
+  
+  .logo-crystal {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .user-info {
+    gap: 0.5rem;
+  }
+}

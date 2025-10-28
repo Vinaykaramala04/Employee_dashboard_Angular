@@ -1,0 +1,490 @@
+<div class="register-container">
+  <div class="register-card">
+    <!-- Step 1: Validate Invite -->
+    <div *ngIf="step === 1">
+      <div class="register-header">
+        <h2><i class="fas fa-user-plus"></i> Employee Registration</h2>
+        <p>Enter your email and invite code to begin registration</p>
+      </div>
+      
+      <form (ngSubmit)="validateInvite()" #inviteForm="ngForm">
+        <div class="mb-3">
+          <label class="form-label">Email Address *</label>
+          <input 
+            type="email" 
+            class="form-control" 
+            [class.error]="hasInviteError('email')"
+            [(ngModel)]="inviteData.email" 
+            name="email" 
+            required 
+            placeholder="Enter your email address"
+            (blur)="onInviteFieldBlur('email', inviteData.email)">
+          <div class="field-errors" *ngIf="hasInviteError('email')">
+            <span *ngFor="let error of inviteErrors['email']">{{ error }}</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Invite Code *</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            [class.error]="hasInviteError('inviteCode')"
+            [(ngModel)]="inviteData.inviteCode" 
+            name="inviteCode" 
+            required 
+            placeholder="Enter your 6-character invite code"
+            maxlength="6"
+            style="text-transform: uppercase;"
+            (blur)="onInviteFieldBlur('inviteCode', inviteData.inviteCode)">
+          <div class="field-errors" *ngIf="hasInviteError('inviteCode')">
+            <span *ngFor="let error of inviteErrors['inviteCode']">{{ error }}</span>
+          </div>
+          <small class="text-muted">Check your email for the invite code from HR</small>
+        </div>
+
+        <!-- General invite error message -->
+        <div *ngIf="inviteErrorMessage" class="error-message">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ inviteErrorMessage }}
+        </div>
+
+        <div class="form-buttons">
+          <button 
+            type="submit" 
+            class="btn btn-primary" 
+            [disabled]="isValidatingInvite">
+            <span *ngIf="isValidatingInvite" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isValidatingInvite ? 'Validating...' : 'Validate Invite' }}
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-secondary ms-2" 
+            (click)="goBack()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="showSuccessMessage" class="success-container">
+      <div class="success-header">
+        <div class="success-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>Registration Successful!</h2>
+        <p>Thank you for submitting your registration request.</p>
+      </div>
+      
+      <div class="success-details">
+        <div class="success-info">
+          <h4><i class="fas fa-info-circle"></i> Application Details</h4>
+          <p><strong>Email:</strong> {{ inviteData.email }}</p>
+          <p><strong>Role:</strong> {{ validatedInvite.roleName }}</p>
+          <p><strong>Department:</strong> {{ validatedInvite.departmentName }}</p>
+          <p><strong>Status:</strong> <span class="status-pending">Pending Admin Approval</span></p>
+        </div>
+        
+        <div class="success-message">
+          <h4><i class="fas fa-clock"></i> What's Next?</h4>
+          <ul>
+            <li>Your application is now under review by our admin team</li>
+            <li>You will receive an email notification once approved</li>
+            <li>After approval, you can login with your email and password</li>
+            <li>The review process typically takes 1-2 business days</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="success-actions">
+        <button type="button" class="btn btn-primary" (click)="goToLogin()">
+          <i class="fas fa-sign-in-alt"></i>
+          Go to Login Page
+        </button>
+        <p class="auto-redirect">You will be automatically redirected to the login page in a few seconds...</p>
+      </div>
+    </div>
+
+    <!-- Step 2: Complete Registration -->
+    <div *ngIf="step === 2 && !showSuccessMessage">
+      <div class="register-header">
+        <h2><i class="fas fa-user-plus"></i> Complete Registration</h2>
+        <div class="invite-info">
+          <p><strong>Email:</strong> {{inviteData.email}}</p>
+          <p><strong>Role:</strong> {{validatedInvite.roleName}}</p>
+          <p><strong>Department:</strong> {{validatedInvite.departmentName}}</p>
+        </div>
+      </div>
+      
+      <form (ngSubmit)="onSubmit()" #regForm="ngForm">
+        <!-- Personal Information -->
+        <div class="section-header">
+          <h4><i class="fas fa-user"></i> Personal Information</h4>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Full Name *</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [class.error]="hasFieldError('name')"
+              [(ngModel)]="employeeRequest.name" 
+              name="name" 
+              required 
+              placeholder="Enter your full name"
+              (blur)="onFieldBlur('name', employeeRequest.name)">
+            <div class="field-errors" *ngIf="hasFieldError('name')">
+              <span *ngFor="let error of formErrors['name']">{{ error }}</span>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Date of Birth *</label>
+            <input 
+              type="date" 
+              class="form-control" 
+              [class.error]="hasFieldError('dateOfBirth')"
+              [(ngModel)]="employeeRequest.dateOfBirth" 
+              name="dateOfBirth" 
+              required>
+            <div class="field-errors" *ngIf="hasFieldError('dateOfBirth')">
+              <span *ngFor="let error of formErrors['dateOfBirth']">{{ error }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Gender *</label>
+            <select 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.gender" 
+              name="gender" 
+              required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Marital Status *</label>
+            <select 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.maritalStatus" 
+              name="maritalStatus" 
+              required>
+              <option value="">Select Status</option>
+              <option value="Single">Single</option>
+              <option value="Married">Married</option>
+              <option value="Divorced">Divorced</option>
+              <option value="Widowed">Widowed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="section-header">
+          <h4><i class="fas fa-phone"></i> Contact Information</h4>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Phone Number *</label>
+            <input 
+              type="tel" 
+              class="form-control" 
+              [class.error]="hasFieldError('phone')"
+              [(ngModel)]="employeeRequest.phone" 
+              name="phone" 
+              required 
+              placeholder="Enter your phone number"
+              (blur)="onFieldBlur('phone', employeeRequest.phone)">
+            <div class="field-errors" *ngIf="hasFieldError('phone')">
+              <span *ngFor="let error of formErrors['phone']">{{ error }}</span>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Alternate Phone</label>
+            <input 
+              type="tel" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.alternatePhone" 
+              name="alternatePhone" 
+              placeholder="Enter alternate phone number">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Address *</label>
+          <textarea 
+            class="form-control" 
+            [(ngModel)]="employeeRequest.address" 
+            name="address" 
+            required 
+            rows="2" 
+            placeholder="Enter your full address"></textarea>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">City *</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.city" 
+              name="city" 
+              required 
+              placeholder="Enter city">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">State *</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.state" 
+              name="state" 
+              required 
+              placeholder="Enter state">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">ZIP Code *</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.zipCode" 
+              name="zipCode" 
+              required 
+              placeholder="Enter ZIP code">
+          </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="section-header">
+          <h4><i class="fas fa-exclamation-triangle"></i> Emergency Contact</h4>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Contact Name *</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.emergencyContactName" 
+              name="emergencyContactName" 
+              required 
+              placeholder="Emergency contact name">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Contact Phone *</label>
+            <input 
+              type="tel" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.emergencyContactPhone" 
+              name="emergencyContactPhone" 
+              required 
+              placeholder="Emergency contact phone">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Relationship *</label>
+            <select 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.emergencyContactRelation" 
+              name="emergencyContactRelation" 
+              required>
+              <option value="">Select Relationship</option>
+              <option value="Parent">Parent</option>
+              <option value="Spouse">Spouse</option>
+              <option value="Sibling">Sibling</option>
+              <option value="Friend">Friend</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Professional Information -->
+        <div class="section-header">
+          <h4><i class="fas fa-briefcase"></i> Professional Information</h4>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Education *</label>
+            <select 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.education" 
+              name="education" 
+              required>
+              <option value="">Select Education</option>
+              <option value="High School">High School</option>
+              <option value="Bachelor's Degree">Bachelor's Degree</option>
+              <option value="Master's Degree">Master's Degree</option>
+              <option value="PhD">PhD</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Experience *</label>
+            <select 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.experience" 
+              name="experience" 
+              required>
+              <option value="">Select Experience</option>
+              <option value="Fresher">Fresher (0 years)</option>
+              <option value="1-2 years">1-2 years</option>
+              <option value="3-5 years">3-5 years</option>
+              <option value="5-10 years">5-10 years</option>
+              <option value="10+ years">10+ years</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Previous Company</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.previousCompany" 
+              name="previousCompany" 
+              placeholder="Enter previous company name">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Expected Salary</label>
+            <input 
+              type="number" 
+              class="form-control" 
+              [(ngModel)]="employeeRequest.expectedSalary" 
+              name="expectedSalary" 
+              placeholder="Enter expected salary">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Skills *</label>
+          <textarea 
+            class="form-control" 
+            [(ngModel)]="employeeRequest.skills" 
+            name="skills" 
+            required 
+            rows="3" 
+            placeholder="List your key skills (e.g., Java, Angular, SQL, etc.)"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Available From *</label>
+          <input 
+            type="date" 
+            class="form-control" 
+            [(ngModel)]="employeeRequest.availableFrom" 
+            name="availableFrom" 
+            required>
+        </div>
+
+        <!-- Account Setup -->
+        <div class="section-header">
+          <h4><i class="fas fa-key"></i> Account Setup</h4>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Create Password *</label>
+            <div class="password-input-container">
+              <input 
+                [type]="showPassword ? 'text' : 'password'" 
+                class="form-control" 
+                [class.error]="hasFieldError('password')"
+                [(ngModel)]="employeeRequest.password" 
+                name="password" 
+                required 
+                minlength="6"
+                placeholder="Create a password (min 6 characters)"
+                (blur)="onFieldBlur('password', employeeRequest.password)">
+              <button 
+                type="button" 
+                class="password-toggle" 
+                (click)="togglePasswordVisibility()">
+                {{ showPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+            <div class="field-errors" *ngIf="hasFieldError('password')">
+              <span *ngFor="let error of formErrors['password']">{{ error }}</span>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Confirm Password *</label>
+            <div class="password-input-container">
+              <input 
+                [type]="showConfirmPassword ? 'text' : 'password'" 
+                class="form-control" 
+                [class.error]="hasFieldError('confirmPassword')"
+                [(ngModel)]="confirmPassword" 
+                name="confirmPassword" 
+                required 
+                placeholder="Confirm your password"
+                (blur)="onFieldBlur('confirmPassword', confirmPassword)">
+              <button 
+                type="button" 
+                class="password-toggle" 
+                (click)="toggleConfirmPasswordVisibility()">
+                {{ showConfirmPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+            <div class="field-errors" *ngIf="hasFieldError('confirmPassword')">
+              <span *ngFor="let error of formErrors['confirmPassword']">{{ error }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Uploads -->
+        <div class="section-header">
+          <h4><i class="fas fa-upload"></i> Documents</h4>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Profile Image</label>
+            <input 
+              type="file" 
+              class="form-control" 
+              (change)="onFileSelected($event)" 
+              accept="image/*">
+            <small class="text-muted">Upload a profile picture (JPG, PNG)</small>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Resume *</label>
+            <input 
+              type="file" 
+              class="form-control" 
+              [class.error]="hasFieldError('resume')"
+              (change)="onResumeSelected($event)" 
+              accept=".pdf,.doc,.docx" 
+              required>
+            <div class="field-errors" *ngIf="hasFieldError('resume')">
+              <span *ngFor="let error of formErrors['resume']">{{ error }}</span>
+            </div>
+            <small class="text-muted">Upload your resume (PDF, DOC, DOCX)</small>
+          </div>
+        </div>
+
+        <div class="form-buttons">
+          <button 
+            type="submit" 
+            class="btn btn-primary" 
+            [disabled]="!regForm.form.valid || isSubmitting">
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isSubmitting ? 'Submitting...' : 'Submit Registration' }}
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-secondary ms-2" 
+            (click)="goBackToInvite()">
+            ← Back
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
